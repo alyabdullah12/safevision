@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Vision Command Center</title>
+  <link rel="stylesheet" href="/static/css/style.css?v=2.4">
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <!-- Chart.js dark theme defaults -->
+  <script>
+    if (typeof Chart !== 'undefined') {
+      Chart.defaults.color           = '#64748b';
+      Chart.defaults.borderColor     = 'rgba(255,255,255,0.06)';
+      Chart.defaults.backgroundColor = 'rgba(0,212,255,0.4)';
+    }
+  </script>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <!-- SIDEBAR                                               -->
+  <!-- ══════════════════════════════════════════════════════ -->
+  <aside class="sidebar">
+
+    <div class="sidebar-logo">
+      <div class="logo-mark">
+        <div class="logo-icon"></div>
+        <div>
+          <div class="logo-text">AI VISION</div>
+          <div class="logo-sub">COMMAND CENTER</div>
+        </div>
+      </div>
+      <div class="logo-sub" style="font-size:9px;color:var(--text-muted);margin-top:4px;letter-spacing:.04em">
+        SAFE VISION · LIVE INTEL
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section">MONITORING</div>
+
+      <div class="nav-item active" id="nav-dashboard" data-page="dashboard">
+        <span class="nav-icon">⊞</span>
+        <span>Command Center</span>
+      </div>
+
+      <div class="nav-item" id="nav-monitor" data-page="monitor">
+        <span class="nav-icon">◎</span>
+        <span>Live Monitor</span>
+      </div>
+
+      <div class="nav-section" style="margin-top:8px">RECORDS</div>
+
+      <div class="nav-item" id="nav-events" data-page="events">
+        <span class="nav-icon">≡</span>
+        <span>Activity Events</span>
+      </div>
+
+      <div class="nav-item" id="nav-evidence" data-page="evidence">
+        <span class="nav-icon">⬡</span>
+        <span>Evidence</span>
+        <span class="nav-badge" id="nav-alerts-badge">0</span>
+      </div>
+
+      <div class="nav-section" style="margin-top:8px">AI WORKSPACE</div>
+
+      <div class="nav-item" id="nav-image-analysis" data-page="image-analysis" onclick="setAppMode('image')">
+        <span class="nav-icon">🖼</span>
+        <span>Image Detection</span>
+      </div>
+
+      <div class="nav-item" id="nav-training" data-page="training" onclick="setAppMode('training')">
+        <span class="nav-icon">🧠</span>
+        <span>CNN Training</span>
+      </div>
+
+      <div class="nav-section" style="margin-top:8px">INSIGHTS</div>
+
+      <div class="nav-item" id="nav-analytics" data-page="analytics">
+        <span class="nav-icon">◈</span>
+        <span>Analytics</span>
+      </div>
+
+      <div class="nav-item" id="nav-config" data-page="config">
+        <span class="nav-icon">⚙</span>
+        <span>Configuration</span>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sys-status">
+        <div class="status-dot" id="sidebar-status-dot"></div>
+        <div>
+          <div class="sys-label">SYSTEM</div>
+          <div class="sys-value" id="sidebar-status-text">IDLE</div>
+          <div class="sys-label" style="margin-top:4px">ROLE <span id="sidebar-role">—</span></div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span class="sys-label">VERSION v1.1</span>
+        <span id="ws-status" style="font-size:9px;font-family:var(--font-mono);color:var(--success)">● LIVE</span>
+      </div>
+      <button id="btn-logout" class="btn btn-ghost" style="width:100%;margin-top:8px;font-size:10px;padding:6px" title="Sign out">⎋ SIGN OUT</button>
+    </div>
+
+  </aside><!-- /sidebar -->
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <!-- MAIN AREA                                             -->
+  <!-- ══════════════════════════════════════════════════════ -->
+  <div class="main-area">
+
+    <!-- ── TOP BAR ────────────────────────────────────────── -->
+    <header class="topbar">
+      <div>
+        <div class="topbar-title">AI VISION COMMAND CENTER</div>
+        <div class="topbar-sub" style="margin-left:0;margin-top:1px">LIVE MONITORING</div>
+      </div>
+
+      <div class="topbar-divider"></div>
+
+      <div class="topbar-stats">
+
+        <div class="stat-chip online" id="tb-cam-chip">
+          <span id="tb-cam-dot" style="color:var(--success);font-size:10px">○</span>
+          <span class="topbar-stat-label">CAMERA</span>
+          <span class="topbar-stat-value" id="tb-cam-label">OFFLINE</span>
+        </div>
+
+        <div class="stat-chip" id="tb-ai-chip">
+          <span id="tb-ai-dot" style="color:var(--text-muted);font-size:10px">○</span>
+          <span class="topbar-stat-label">AI ENGINE</span>
+          <span class="topbar-stat-value" id="tb-ai-label">IDLE</span>
+        </div>
+
+        <div class="topbar-divider"></div>
+
+        <div class="topbar-stat">
+          <span class="topbar-stat-label">FPS</span>
+          <span class="topbar-stat-value" id="tb-fps">—</span>
+        </div>
+
+        <div class="topbar-stat">
+          <span class="topbar-stat-label">INFERENCE</span>
+          <span class="topbar-stat-value" id="tb-inf">—</span>
+        </div>
+
+        <div class="topbar-stat">
+          <span class="topbar-stat-label">PEOPLE</span>
+          <span class="topbar-stat-value" id="tb-people">0</span>
+        </div>
+
+        <div class="topbar-stat">
+          <span class="topbar-stat-label">OBJECTS</span>
+          <span class="topbar-stat-value" id="tb-objects">0</span>
+        </div>
+
+        <div class="topbar-stat">
+          <span class="topbar-stat-label">EXPRESSION</span>
+          <span class="topbar-stat-value" id="tb-expression" style="color:var(--accent,#00d2ff);font-weight:700">—</span>
+        </div>
+
+        <div class="topbar-stat">
+          <span class="topbar-stat-label">SESSION</span>
+          <span class="topbar-stat-value" id="tb-session">00:00:00</span>
+        </div>
+
+        <!-- Alert chip (hidden when no alert) -->
+        <div class="stat-chip alert" id="tb-alert-chip" style="display:none">
+          <span style="font-size:10px">⚠</span>
+          <span style="font-size:10px;font-weight:700;color:var(--danger)">ALERT ACTIVE</span>
+        </div>
+
+      </div><!-- /topbar-stats -->
+
+      <div class="topbar-right">
+        <button class="btn btn-ghost" id="btn-settings" onclick="openUiSettings()" title="UI Settings">⚙</button>
+        <div class="time-display" id="tb-time">—</div>
+      </div>
+    </header><!-- /topbar -->
+
+    <!-- ── PAGE CONTENT AREA ──────────────────────────────── -->
+    <div class="content-area">
+
+      <!-- ══════════════════════════════════════════════ -->
+      <!-- PAGE: DASHBOARD (Command Center)              -->
+      <!-- ══════════════════════════════════════════════ -->
+      <div class="page active" id="page-dashboard">
+
+        <!-- ── DANGER BANNER (command-center style top alert strip) ── -->
+        <div class="danger-banner" id="danger-banner">
+          <div class="danger-banner-icon">⚠</div>
+          <div class="danger-banner-text">
+            <div class="danger-banner-title">DANGER DETECTED</div>
+            <div class="danger-banner-sub">
+              SUSPICION: <span id="db-level">HIGH</span> ·
+              PERSON #<span id="db-person">—</span> ·
+              SCORE <span id="db-score">—</span> —
+              IMMEDIATE ATTENTION REQUIRED
+            </div>
+          </div>
+          <button class="danger-banner-dismiss" onclick="dismissAlert()" title="Dismiss">✕</button>
+        </div>
+
+        <div class="dashboard-body">
+
+          <!-- Camera panel -->
+          <div class="camera-panel">
+
+            <!-- Compact Unified Command Bar -->
+            <div class="camera-header compact-command-header">
+              <div class="camera-title-group">
+                <div class="camera-title">COMMAND CENTER</div>
+                <div class="live-badge" id="live-badge" style="display:none">
+                  <div class="live-dot"></div> LIVE
+                </div>
+              </div>
+
+              <div class="camera-controls">
+                <div class="overlay-chip" id="fps-badge">FPS 2</div>
+                <button class="btn btn-primary btn-detecting" id="btn-start" style="padding:3px 10px;font-size:11px">▶ START</button>
+                <button class="btn btn-danger btn-stop-cam" id="btn-stop" style="padding:3px 10px;font-size:11px" disabled>■ STOP</button>
+                <button class="btn btn-ghost" id="btn-sound-mute" onclick="toggleSoundMute()" style="padding:3px 8px;font-size:11px" title="Toggle Alarm Sound">🔊 SOUND ON</button>
+
+                <!-- Pace Selector -->
+                <div class="speed-btn-group" id="speed-btn-group" title="Set playback pace across all screens">
+                  <span class="speed-group-lbl" style="font-size:9px">PACE:</span>
+                  <button class="btn-speed" id="btn-speed-fullslow" onclick="setFrameSpeed('full_slow')" title="Full Slow motion (~2.5 FPS)">SLOW</button>
+                  <button class="btn-speed" id="btn-speed-slow" onclick="setFrameSpeed('slow')" title="Slow pace (~6 FPS)">MED</button>
+                  <button class="btn-speed active" id="btn-speed-realtime" onclick="setFrameSpeed('realtime')" title="Realtime (~25-30 FPS)">REALTIME</button>
+                </div>
+
+                <!-- Workspace Switcher integrated directly into the header -->
+                <div class="app-mode-bar compact-mode-bar" id="app-mode-bar">
+                  <button type="button" class="btn-mode active" id="btn-mode-live" onclick="setAppMode('live')">
+                    4-SCREEN CCTV
+                  </button>
+                  <button type="button" class="btn-mode" id="btn-mode-image" onclick="setAppMode('image')">
+                    IMAGE AI
+                  </button>
+                  <button type="button" class="btn-mode" id="btn-mode-training" onclick="setAppMode('training')">
+                    CNN TRAINING
+                  </button>
+                </div>
+
+                <button class="btn btn-ghost btn-fullscreen-main" onclick="openFullscreen()" style="padding:3px 8px" title="Fullscreen (F)">⛶</button>
+              </div>
+            </div>
+
+            <!-- 2x2 Quad Command Grid Layout (Zero-Scroll 4-Screen Cockpit) -->
+            <div class="quad-command-grid" id="tri-screen-layout">
+
+              <!-- ── QUADRANT 1 (Top-Left): SCREEN 01 Face & Expressions Monitor ── -->
+              <div class="screen-card quad-card" id="screen-face-card">
+                <div class="screen-header">
+                  <div class="screen-title">
+                    <span class="screen-tag">SCREEN 01</span>
+                    <span class="screen-name">Face & Expressions Monitor</span>
+                  </div>
+                  <div class="screen-actions">
+                    <div class="live-badge" id="live-badge-face" style="display:none">
+                      <div class="live-dot"></div> LIVE
+                    </div>
+                    <button class="btn-screen-fs" onclick="expandScreen('screen-face-card')" title="Fullscreen">⛶</button>
+                  </div>
+                </div>
+
+                <div class="quad-feed-wrapper" id="viewport-face">
+                  <img id="camera-feed-face"
+                       src=""
+                       alt="Screen 1: Face & Expression Feed"
+                       class="tri-feed-img"
+                       style="display:none;width:100%;height:100%"
+                       onload="this.style.display='block'">
+
+                  <!-- HUD Reticle Corners -->
+                  <div class="hud-reticle-corner tl"></div>
+                  <div class="hud-reticle-corner tr"></div>
+                  <div class="hud-reticle-corner bl"></div>
+                  <div class="hud-reticle-corner br"></div>
+
+                  <!-- Offline placeholder -->
+                  <div class="camera-status-offline screen-offline" id="offline-face">
+                    <div class="icon">👤</div>
+                    <div class="msg">FACE MONITOR OFFLINE</div>
+                    <div class="sub">Press ▶ START DETECTION to begin</div>
+                  </div>
+
+                  <!-- Feed HUD Badge -->
+                  <div class="tri-hud tri-hud-face" id="hud-face" style="display:none">
+                    <div class="hud-header">
+                      <span class="hud-label">EMOTION</span>
+                      <span class="hud-value glow-accent" id="hud-face-expr">NEUTRAL</span>
+                      <span class="hud-sub" id="hud-face-conf">0%</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ── QUADRANT 2 (Top-Right): SCREEN 02 Body/Movement Monitor ── -->
+              <div class="screen-card quad-card" id="screen-body-card">
+                <div class="screen-header">
+                  <div class="screen-title">
+                    <span class="screen-tag">SCREEN 02</span>
+                    <span class="screen-name">Body/Movement Monitor</span>
+                  </div>
+                  <div class="screen-actions">
+                    <div class="live-badge" id="live-badge-body" style="display:none">
+                      <div class="live-dot"></div> LIVE
+                    </div>
+                    <button class="btn-screen-fs" onclick="expandScreen('screen-body-card')" title="Fullscreen">⛶</button>
+                  </div>
+                </div>
+
+                <div class="quad-feed-wrapper" id="viewport-body">
+                  <img id="camera-feed-body"
+                       src=""
+                       alt="Screen 2: Body Movement Feed"
+                       class="tri-feed-img"
+                       style="display:none;width:100%;height:100%"
+                       onload="this.style.display='block'">
+
+                  <div class="camera-status-offline screen-offline" id="offline-body">
+                    <div class="icon">🏃</div>
+                    <div class="msg">BODY MONITOR OFFLINE</div>
+                  </div>
+
+                  <div class="tri-hud tri-hud-body" id="hud-body" style="display:none">
+                    <div class="hud-metric-pill">
+                      <span class="h-label">MOTION</span>
+                      <span class="h-val" id="hud-body-status">STATIONARY</span>
+                      <span class="h-arrow" id="hud-body-arrow">•</span>
+                    </div>
+                    <div class="hud-metric-pill">
+                      <span class="h-label">SPEED</span>
+                      <span class="h-val" id="hud-body-speed">0 px/s</span>
+                    </div>
+                    <div class="hud-metric-pill">
+                      <span class="h-label">POSTURE</span>
+                      <span class="h-val glow-accent" id="body-live-posture">STANDING</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ── QUADRANT 3 (Bottom-Left): SCREEN 03 Suspicious Activity & Threats ── -->
+              <div class="screen-card quad-card" id="screen-security-card">
+                <div class="screen-header">
+                  <div class="screen-title">
+                    <span class="screen-tag">SCREEN 03</span>
+                    <span class="screen-name">Suspicious Activity & Threats</span>
+                  </div>
+                  <div class="screen-actions">
+                    <div class="live-badge" id="live-badge-security" style="display:none">
+                      <div class="live-dot"></div> LIVE
+                    </div>
+                    <button class="btn-screen-fs" onclick="expandScreen('screen-security-card')" title="Fullscreen">⛶</button>
+                  </div>
+                </div>
+
+                <div class="quad-feed-wrapper" id="viewport-security">
+                  <img id="camera-feed-security"
+                       src=""
+                       alt="Screen 3: Security & Threats Feed"
+                       class="tri-feed-img"
+                       style="display:none;width:100%;height:100%"
+                       onload="this.style.display='block'">
+
+                  <div class="camera-status-offline screen-offline" id="offline-security">
+                    <div class="icon">🛡️</div>
+                    <div class="msg">SECURITY MONITOR OFFLINE</div>
+                  </div>
+
+                  <div class="tri-hud tri-hud-security" id="hud-security" style="display:none">
+                    <div class="hud-metric-pill danger-pill" id="pill-threat-level">
+                      <span class="h-label">THREAT</span>
+                      <span class="h-val" id="hud-sec-level">NORMAL</span>
+                      <span class="h-score" id="hud-sec-score">0.00</span>
+                    </div>
+                    <div class="hud-metric-pill">
+                      <span class="h-label">HELD ITEM</span>
+                      <span class="h-val" id="hud-sec-held">None</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ── QUADRANT 4 (Bottom-Right): SCREEN 04 Command Telemetry & Threat Gauges ── -->
+              <div class="screen-card quad-card telemetry-quad-card" id="screen-telemetry-card">
+                <div class="screen-header">
+                  <div class="screen-title">
+                    <span class="screen-tag">SCREEN 04</span>
+                    <span class="screen-name">Command Telemetry & Risk Gauges</span>
+                  </div>
+                  <div class="screen-actions">
+                    <span class="tb-badge danger-badge" id="threat-risk-badge">LOW RISK</span>
+                    <button class="btn-screen-fs" onclick="expandScreen('screen-telemetry-card')" title="Fullscreen">⛶</button>
+                  </div>
+                </div>
+
+                <div class="telemetry-quad-body">
+
+                  <!-- Telemetry Deck Left: 7-Axis Emotion Radar + Face Biometrics -->
+                  <div class="telem-half telem-radar-deck">
+                    <div class="telemetry-box-header">
+                      <span class="tb-title">EMOTION PROBABILITY RADAR</span>
+                      <span class="tb-sub" id="radar-top-expr">REAL CNN INFERENCE</span>
+                    </div>
+
+                    <div class="radar-and-bio-split">
+                      <div class="radar-canvas-container">
+                        <canvas id="emotion-radar-chart"></canvas>
+                      </div>
+
+                      <div class="face-biometrics-compact">
+                        <div class="face-bio-summary">
+                          <div class="bio-row"><span class="bio-k">SUBJECT:</span><span class="bio-v" id="bio-subject-id">ALPHA-01</span></div>
+                          <div class="bio-row"><span class="bio-k">STATUS:</span><span class="bio-v glow-accent" id="bio-status-text">DETECTED</span></div>
+                          <div class="bio-row"><span class="bio-k">FER CONF:</span><span class="bio-v" id="bio-conf-text">0%</span></div>
+                        </div>
+
+                        <div class="analysis-list mini-analysis-list">
+                          <div class="analysis-row"><span class="lbl">NEUTRAL</span><div class="track"><div class="fill bright-green" id="bar-neutral" style="width:0%"></div></div><span class="pct" id="pct-neutral">0%</span></div>
+                          <div class="analysis-row"><span class="lbl">HAPPY</span><div class="track"><div class="fill" id="bar-happy" style="width:0%"></div></div><span class="pct" id="pct-happy">0%</span></div>
+                          <div class="analysis-row"><span class="lbl">SURPRISE</span><div class="track"><div class="fill" id="bar-surprise" style="width:0%"></div></div><span class="pct" id="pct-surprise">0%</span></div>
+                          <div class="analysis-row"><span class="lbl">SAD</span><div class="track"><div class="fill" id="bar-sad" style="width:0%"></div></div><span class="pct" id="pct-sad">0%</span></div>
+                          <div class="analysis-row"><span class="lbl">ANGRY</span><div class="track"><div class="fill" id="bar-angry" style="width:0%"></div></div><span class="pct" id="pct-angry">0%</span></div>
+                          <div class="analysis-row"><span class="lbl">FEAR</span><div class="track"><div class="fill" id="bar-fear" style="width:0%"></div></div><span class="pct" id="pct-fear">0%</span></div>
+                          <div class="analysis-row"><span class="lbl">DISGUST</span><div class="track"><div class="fill" id="bar-disgust" style="width:0%"></div></div><span class="pct" id="pct-disgust">0%</span></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Telemetry Deck Right: Speedometer Gauge + Threat breakdown -->
+                  <div class="telem-half telem-threat-deck">
+                    <div class="telemetry-box-header">
+                      <span class="tb-title">SUSPICION LEVEL GAUGE</span>
+                      <span class="tb-sub" id="gauge-risk-label">NORMAL</span>
+                    </div>
+
+                    <div class="speedo-and-posture-split">
+                      <!-- SVG Speedometer Gauge -->
+                      <div class="gauge-svg-container">
+                        <svg viewBox="0 0 160 95" class="speedo-gauge-svg">
+                          <defs>
+                            <linearGradient id="gauge-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                              <stop offset="0%" stop-color="#10b981"/>
+                              <stop offset="50%" stop-color="#f59e0b"/>
+                              <stop offset="100%" stop-color="#ef4444"/>
+                            </linearGradient>
+                          </defs>
+                          <path d="M 20 85 A 60 60 0 0 1 140 85" fill="none" stroke="#1e293b" stroke-width="12" stroke-linecap="round"/>
+                          <path id="gauge-fill-arc" d="M 20 85 A 60 60 0 0 1 140 85" fill="none" stroke="url(#gauge-gradient)" stroke-width="12" stroke-dasharray="188" stroke-dashoffset="188" stroke-linecap="round"/>
+                          <line id="gauge-needle" x1="80" y1="85" x2="80" y2="35" stroke="#ffffff" stroke-width="3" stroke-linecap="round" style="transform-origin:80px 85px;transform:rotate(-90deg);transition:transform 0.4s ease"/>
+                          <circle cx="80" cy="85" r="6" fill="#38bdf8"/>
+                        </svg>
+                        <div class="gauge-value-display">
+                          <span class="gauge-pct" id="gauge-score-val">0%</span>
+                        </div>
+                      </div>
+
+                      <!-- Threat mini bars & posture summary -->
+                      <div class="threat-bars-stack">
+                        <div class="analysis-list mini-analysis-list">
+                          <div class="analysis-row"><span class="lbl" style="width:75px">SUSPICION</span><div class="track"><div class="fill bright-red" id="bar-sec-suspicious" style="width:0%"></div></div><span class="pct" id="pct-sec-suspicious">0%</span></div>
+                          <div class="analysis-row"><span class="lbl" style="width:75px">THREAT</span><div class="track"><div class="fill bright-orange" id="bar-sec-threat" style="width:0%"></div></div><span class="pct" id="pct-sec-threat">0%</span></div>
+                          <div class="analysis-row"><span class="lbl" style="width:75px">NORMAL</span><div class="track"><div class="fill bright-green" id="bar-sec-normal" style="width:98%"></div></div><span class="pct" id="pct-sec-normal">98%</span></div>
+                          <div class="analysis-row"><span class="lbl" style="width:75px">STANDING</span><div class="track"><div class="fill bright-green" id="bar-standing" style="width:0%"></div></div><span class="pct" id="pct-standing">0%</span></div>
+                          <div class="analysis-row"><span class="lbl" style="width:75px">WALKING</span><div class="track"><div class="fill" id="bar-walking" style="width:0%"></div></div><span class="pct" id="pct-walking">0%</span></div>
+                          <div class="analysis-row"><span class="lbl" style="width:75px">SITTING</span><div class="track"><div class="fill" id="bar-sitting" style="width:0%"></div></div><span class="pct" id="pct-sitting">0%</span></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+
+            </div><!-- /quad-command-grid -->
+
+
+            <!-- ══════════════════════════════════════════════════════ -->
+            <!-- IMAGE ANALYSIS CONTAINER (REAL AI DETECTION)         -->
+            <!-- ══════════════════════════════════════════════════════ -->
+            <div id="image-analysis-container" style="display:none;margin-top:6px;margin-bottom:12px">
+              <div class="img-detect-card" style="background:var(--card-bg, #0f172a);border:1px solid var(--border, #1e293b);border-radius:10px;padding:16px">
+                
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;border-bottom:1px solid var(--border);padding-bottom:10px;flex-wrap:wrap;gap:8px">
+                  <div>
+                    <h3 style="margin:0;font-size:15px;color:#00d2ff;letter-spacing:0.5px">REAL AI IMAGE DETECTION PIPELINE</h3>
+                    <p style="margin:4px 0 0;font-size:11.5px;color:var(--text-muted)">Inference executes live YOLO Object Detection + Human Pose Skeleton + FERNet Facial Emotion Recognition on any image.</p>
+                  </div>
+                  <div style="display:flex;gap:8px">
+                    <label class="btn btn-primary" style="margin:0;cursor:pointer">
+                      📁 UPLOAD IMAGE
+                      <input type="file" id="img-file-input" accept="image/*" style="display:none" onchange="handleImageFileUpload(event)">
+                    </label>
+                    <button class="btn btn-ghost" onclick="loadSampleImage()" title="Load test image">🖼 SAMPLE IMAGE</button>
+                  </div>
+                </div>
+
+                <!-- Drag and drop zone -->
+                <div id="img-drop-zone" class="img-drop-zone" onclick="$('img-file-input').click()"
+                     ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)"
+                     style="border:2px dashed rgba(0,210,255,0.3);border-radius:8px;padding:24px;text-align:center;cursor:pointer;background:rgba(0,210,255,0.03);margin-bottom:16px">
+                  <div style="font-size:28px;margin-bottom:6px">📤</div>
+                  <div style="font-size:13px;font-weight:600;color:var(--text-primary)">Drag and drop an image here, or click to browse</div>
+                  <div style="font-size:11px;color:var(--text-muted);margin-top:4px">Supports JPG, PNG, WEBP (Runs actual AI inference)</div>
+                </div>
+
+                <!-- Detection In Progress Spinner -->
+                <div id="img-loading-spinner" style="display:none;text-align:center;padding:24px">
+                  <div style="font-size:24px;animation:spin 1s linear infinite;display:inline-block">⚙</div>
+                  <div style="font-size:12px;color:#00d2ff;margin-top:6px;font-weight:700">RUNNING REAL AI INFERENCE PIPELINE...</div>
+                </div>
+
+                <!-- Results Section -->
+                <div id="img-results-row" style="display:none;grid-template-columns:1.2fr 1fr;gap:16px">
+                  
+                  <!-- Left: Annotated Image Display -->
+                  <div style="background:#050914;border:1px solid var(--border);border-radius:8px;overflow:hidden;position:relative;display:flex;flex-direction:column">
+                    <div style="padding:8px 12px;background:rgba(255,255,255,0.03);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+                      <span style="font-size:11px;font-weight:700;color:#00ff9d;letter-spacing:0.5px">AI DETECTION VISUALIZATION</span>
+                      <span id="img-dims-badge" style="font-size:10px;color:var(--text-muted)">—</span>
+                    </div>
+                    <div style="flex:1;display:flex;align-items:center;justify-content:center;min-height:340px;padding:8px;background:#02050c">
+                      <img id="img-annotated-display" src="" alt="Detection result" style="max-width:100%;max-height:460px;border-radius:4px;object-fit:contain">
+                    </div>
+                  </div>
+
+                  <!-- Right: Detailed Results Breakdown -->
+                  <div style="display:flex;flex-direction:column;gap:10px">
+                    
+                    <!-- Summary Chips -->
+                    <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:8px">
+                      <div style="background:rgba(0,210,255,0.08);border:1px solid rgba(0,210,255,0.25);border-radius:6px;padding:10px;text-align:center">
+                        <div style="font-size:10px;color:var(--text-muted);font-weight:700">OBJECTS</div>
+                        <div id="img-res-objects-cnt" style="font-size:22px;font-weight:800;color:#00d2ff">0</div>
+                      </div>
+                      <div style="background:rgba(0,255,157,0.08);border:1px solid rgba(0,255,157,0.25);border-radius:6px;padding:10px;text-align:center">
+                        <div style="font-size:10px;color:var(--text-muted);font-weight:700">PERSONS</div>
+                        <div id="img-res-persons-cnt" style="font-size:22px;font-weight:800;color:#00ff9d">0</div>
+                      </div>
+                      <div style="background:rgba(255,215,0,0.08);border:1px solid rgba(255,215,0,0.25);border-radius:6px;padding:10px;text-align:center">
+                        <div style="font-size:10px;color:var(--text-muted);font-weight:700">FACES</div>
+                        <div id="img-res-faces-cnt" style="font-size:22px;font-weight:800;color:#ffd700">0</div>
+                      </div>
+                    </div>
+
+                    <!-- Detected Objects List -->
+                    <div style="background:#090d1a;border:1px solid var(--border);border-radius:6px;padding:10px;flex:1">
+                      <div style="font-size:10px;font-weight:800;letter-spacing:0.08em;color:var(--text-muted);margin-bottom:8px">DETECTED OBJECTS (YOLO)</div>
+                      <div id="img-res-objects-list" style="max-height:130px;overflow-y:auto;display:flex;flex-direction:column;gap:4px">
+                        <div style="font-size:11px;color:var(--text-muted);font-style:italic">No objects detected</div>
+                      </div>
+                    </div>
+
+                    <!-- Detected Faces & Emotions List -->
+                    <div style="background:#090d1a;border:1px solid var(--border);border-radius:6px;padding:10px;flex:1">
+                      <div style="font-size:10px;font-weight:800;letter-spacing:0.08em;color:var(--text-muted);margin-bottom:8px">FACIAL EXPRESSION RECOGNITION (FERNet CNN)</div>
+                      <div id="img-res-faces-list" style="max-height:150px;overflow-y:auto;display:flex;flex-direction:column;gap:6px">
+                        <div style="font-size:11px;color:var(--text-muted);font-style:italic">No faces detected</div>
+                      </div>
+                    </div>
+
+                  </div>
+
+                </div>
+
+              </div>
+            </div>
+
+            <!-- ══════════════════════════════════════════════════════ -->
+            <!-- AI TRAINING CENTER CONTAINER (CNN PIPELINE & EVAL)    -->
+            <!-- ══════════════════════════════════════════════════════ -->
+            <div id="training-center-container" style="display:none;margin-top:6px;margin-bottom:12px">
+              <div style="background:var(--card-bg, #0f172a);border:1px solid var(--border, #1e293b);border-radius:10px;padding:16px">
+                
+                <!-- Top Header & Controls -->
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;border-bottom:1px solid var(--border);padding-bottom:12px;flex-wrap:wrap;gap:8px">
+                  <div>
+                    <div style="display:flex;align-items:center;gap:10px">
+                      <h3 style="margin:0;font-size:15px;color:#a855f7;letter-spacing:0.5px">CNN MODEL TRAINING & BENCHMARK CENTER</h3>
+                      <span id="train-status-badge" class="badge" style="background:rgba(168,85,247,0.15);color:#c084fc;border:1px solid rgba(168,85,247,0.4);font-size:10.5px;padding:2px 8px;border-radius:4px;font-weight:700">READY</span>
+                    </div>
+                    <p id="train-dataset-summary" style="margin:4px 0 0;font-size:11.5px;color:var(--text-muted)">Trained on FER Dataset (28,675 train / 3,608 val / 3,604 test images) across 7 emotions.</p>
+                  </div>
+
+                  <!-- Action Buttons -->
+                  <div style="display:flex;gap:8px;flex-wrap:wrap">
+                    <button class="btn btn-primary" id="btn-train-start" onclick="startTraining()" style="background:#7c3aed;border-color:#6d28d9">
+                      ▶ START TRAINING
+                    </button>
+                    <button class="btn btn-danger" id="btn-train-stop" onclick="stopTraining()" disabled>
+                      ■ STOP TRAINING
+                    </button>
+                    <button class="btn btn-ghost" id="btn-train-test" onclick="runModelTest()" title="Runs a fast 300-sample subset verification without overwriting the official 3,604-sample benchmark">
+                      🔬 QUICK TEST (300 SAMPLES)
+                    </button>
+                    <button class="btn btn-ghost" id="btn-train-reload" onclick="reloadBestModel()">
+                      ⟳ RELOAD BEST MODEL
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Live Training Progress Bar -->
+                <div id="train-progress-block" style="background:#090d1a;border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:14px">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                    <span style="font-size:11.5px;font-weight:700;color:var(--text-primary)" id="train-step-lbl">EPOCH 12 / 12 — TRAINING COMPLETED</span>
+                    <span style="font-size:11.5px;font-family:var(--font-mono);color:#00ff9d" id="train-pct-lbl">100%</span>
+                  </div>
+                  <div style="background:#1e293b;height:8px;border-radius:4px;overflow:hidden;margin-bottom:10px">
+                    <div id="train-progress-bar" style="background:linear-gradient(90deg, #7c3aed, #00d2ff);height:100%;width:100%;transition:width 0.3s"></div>
+                  </div>
+                  <div style="display:grid;grid-template-columns:repeat(5, 1fr);gap:8px;font-size:11px">
+                    <div><span style="color:var(--text-muted)">TRAIN LOSS:</span> <b id="t-loss" style="color:#00d2ff">1.3003</b></div>
+                    <div><span style="color:var(--text-muted)">TRAIN ACC:</span> <b id="t-acc" style="color:#00ff9d">52.79%</b></div>
+                    <div><span style="color:var(--text-muted)">VAL LOSS:</span> <b id="v-loss" style="color:#f59e0b">1.1094</b></div>
+                    <div><span style="color:var(--text-muted)">VAL ACC:</span> <b id="v-acc" style="color:#10b981">57.43%</b></div>
+                    <div><span style="color:var(--text-muted)">DEVICE / RAM:</span> <b id="t-ram" style="color:var(--text-primary)">CPU · 7.28 GB</b></div>
+                  </div>
+                </div>
+
+                <!-- Real Metrics Grid -->
+                <div style="display:grid;grid-template-columns:repeat(4, 1fr);gap:10px;margin-bottom:14px">
+                  <div style="background:#090d1a;border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center">
+                    <div style="font-size:9.5px;color:var(--text-muted);letter-spacing:0.5px">OVERALL ACCURACY</div>
+                    <div id="m-eval-acc" style="font-size:22px;font-weight:800;color:#10b981;margin:3px 0">57.16%</div>
+                    <div id="m-eval-sub" style="font-size:9.5px;color:var(--text-muted)">Official Full Test (3,604 samples)</div>
+                  </div>
+                  <div style="background:#090d1a;border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center">
+                    <div style="font-size:9.5px;color:var(--text-muted);letter-spacing:0.5px">MACRO PRECISION</div>
+                    <div id="m-eval-prec" style="font-size:22px;font-weight:800;color:#00d2ff;margin:3px 0">54.10%</div>
+                    <div style="font-size:9.5px;color:var(--text-muted)">All 7 Emotions</div>
+                  </div>
+                  <div style="background:#090d1a;border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center">
+                    <div style="font-size:9.5px;color:var(--text-muted);letter-spacing:0.5px">MACRO RECALL</div>
+                    <div id="m-eval-rec" style="font-size:22px;font-weight:800;color:#f59e0b;margin:3px 0">52.45%</div>
+                    <div style="font-size:9.5px;color:var(--text-muted)">Sensitivity Metric</div>
+                  </div>
+                  <div style="background:#090d1a;border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center">
+                    <div style="font-size:9.5px;color:var(--text-muted);letter-spacing:0.5px">MACRO / WEIGHTED F1</div>
+                    <div id="m-eval-f1" style="font-size:22px;font-weight:800;color:#a855f7;margin:3px 0">53.17%</div>
+                    <div id="m-eval-f1-sub" style="font-size:9.5px;color:var(--text-muted)">Weighted F1: 57.45%</div>
+                  </div>
+                </div>
+
+                <!-- Per-Class Accuracy Breakdown -->
+                <div style="background:#090d1a;border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:14px">
+                  <div style="font-size:11px;font-weight:800;letter-spacing:0.08em;color:var(--text-muted);margin-bottom:10px">
+                    7-CLASS EMOTION RECOGNITION ACCURACY BREAKDOWN
+                  </div>
+                  <div style="display:grid;grid-template-columns:repeat(2, 1fr);gap:10px 20px">
+                    <div class="train-class-row">
+                      <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px">
+                        <span style="color:#10b981;font-weight:700">HAPPY</span>
+                        <span id="t-cls-happy" style="font-weight:700">82.37%</span>
+                      </div>
+                      <div style="background:#1e293b;height:5px;border-radius:3px;overflow:hidden"><div style="background:#10b981;width:82.37%;height:100%"></div></div>
+                    </div>
+                    <div class="train-class-row">
+                      <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px">
+                        <span style="color:#ffd700;font-weight:700">SURPRISE</span>
+                        <span id="t-cls-surprise" style="font-weight:700">80.40%</span>
+                      </div>
+                      <div style="background:#1e293b;height:5px;border-radius:3px;overflow:hidden"><div style="background:#ffd700;width:80.40%;height:100%"></div></div>
+                    </div>
+                    <div class="train-class-row">
+                      <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px">
+                        <span style="color:#00d2ff;font-weight:700">NEUTRAL</span>
+                        <span id="t-cls-neutral" style="font-weight:700">59.87%</span>
+                      </div>
+                      <div style="background:#1e293b;height:5px;border-radius:3px;overflow:hidden"><div style="background:#00d2ff;width:59.87%;height:100%"></div></div>
+                    </div>
+                    <div class="train-class-row">
+                      <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px">
+                        <span style="color:#f97316;font-weight:700">SAD</span>
+                        <span id="t-cls-sad" style="font-weight:700">50.90%</span>
+                      </div>
+                      <div style="background:#1e293b;height:5px;border-radius:3px;overflow:hidden"><div style="background:#f97316;width:50.90%;height:100%"></div></div>
+                    </div>
+                    <div class="train-class-row">
+                      <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px">
+                        <span style="color:#ef4444;font-weight:700">ANGRY</span>
+                        <span id="t-cls-angry" style="font-weight:700">50.00%</span>
+                      </div>
+                      <div style="background:#1e293b;height:5px;border-radius:3px;overflow:hidden"><div style="background:#ef4444;width:50.00%;height:100%"></div></div>
+                    </div>
+                    <div class="train-class-row">
+                      <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px">
+                        <span style="color:#14b8a6;font-weight:700">DISGUST</span>
+                        <span id="t-cls-disgust" style="font-weight:700">30.65%</span>
+                      </div>
+                      <div style="background:#1e293b;height:5px;border-radius:3px;overflow:hidden"><div style="background:#14b8a6;width:30.65%;height:100%"></div></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Plots Artifact Gallery -->
+                <div style="background:#090d1a;border:1px solid var(--border);border-radius:8px;padding:12px">
+                  <div style="font-size:11px;font-weight:800;letter-spacing:0.08em;color:var(--text-muted);margin-bottom:10px">
+                    TRAINING CONVERGENCE & EVALUATION ARTIFACTS
+                  </div>
+                  <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:10px">
+                    <div style="background:#050914;border:1px solid var(--border);border-radius:6px;overflow:hidden;text-align:center">
+                      <div style="padding:4px;font-size:10px;color:var(--text-muted);border-bottom:1px solid var(--border)">TRAINING & VAL LOSS</div>
+                      <img src="/results/training_loss.png" alt="Loss plot" style="width:100%;height:160px;object-fit:contain;background:#fff">
+                    </div>
+                    <div style="background:#050914;border:1px solid var(--border);border-radius:6px;overflow:hidden;text-align:center">
+                      <div style="padding:4px;font-size:10px;color:var(--text-muted);border-bottom:1px solid var(--border)">ACCURACY PROGRESSION</div>
+                      <img src="/results/accuracy.png" alt="Accuracy plot" style="width:100%;height:160px;object-fit:contain;background:#fff">
+                    </div>
+                    <div style="background:#050914;border:1px solid var(--border);border-radius:6px;overflow:hidden;text-align:center">
+                      <div style="padding:4px;font-size:10px;color:var(--text-muted);border-bottom:1px solid var(--border)">CONFUSION MATRIX</div>
+                      <img src="/results/confusion_matrix.png" alt="Confusion matrix" style="width:100%;height:160px;object-fit:contain;background:#fff">
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- System mode bar -->
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:0 2px;flex-shrink:0">
+              <span style="font-size:10px;color:var(--text-muted)" id="system-mode-text">SYSTEM MODE: IDLE</span>
+              <span style="font-size:9px;color:var(--text-muted)" title="Space: start/stop · S: snapshot · R: reset session · F: fullscreen · Esc: dismiss alert">⚠ HEURISTIC PROTOTYPE · HUMAN VERIFICATION REQUIRED &nbsp;|&nbsp; ⌨ Space/S/R/F/Esc</span>
+            </div>
+
+          </div><!-- /camera-panel -->
+
+        </div><!-- /dashboard-body -->
+
+        <!-- ── OBJECT INFO MODAL ─────────────────────────────── -->
+        <div class="modal-backdrop" id="object-info-modal" style="display:none" onclick="if(event.target===this) closeObjectInfo()">
+          <div class="modal-card">
+            <div class="modal-header">
+              <span id="oi-title">OBJECT</span>
+              <button class="modal-close" onclick="closeObjectInfo()">✕</button>
+            </div>
+            <div class="modal-body">
+              <div class="oi-grid">
+                <div class="oi-field"><span class="oi-label">DETECTION</span><span class="oi-value" id="oi-conf">—</span></div>
+                <div class="oi-field"><span class="oi-label">MOVEMENT</span><span class="oi-value" id="oi-movement">—</span></div>
+                <div class="oi-field"><span class="oi-label">STATUS</span><span class="oi-value" id="oi-status">—</span></div>
+                <div class="oi-field"><span class="oi-label">TRACK ID</span><span class="oi-value" id="oi-id">—</span></div>
+                <div class="oi-field"><span class="oi-label">POSITION</span><span class="oi-value" id="oi-position">—</span></div>
+                <div class="oi-field"><span class="oi-label">SPEED</span><span class="oi-value" id="oi-speed">—</span></div>
+              </div>
+              <div class="oi-section">
+                <div class="oi-section-title">AI INFORMATION</div>
+                <div class="oi-section-body" id="oi-description">—</div>
+              </div>
+              <div class="oi-section">
+                <div class="oi-section-title">ADVANTAGES / USES</div>
+                <div class="oi-section-body" id="oi-uses">—</div>
+              </div>
+              <div class="oi-section">
+                <div class="oi-section-title">RISKS / DISADVANTAGES</div>
+                <div class="oi-section-body" id="oi-risks">—</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /page-dashboard -->
+
+
+      <!-- ══════════════════════════════════════════════ -->
+      <!-- PAGE: LIVE MONITOR (fullscreen camera)        -->
+      <!-- ══════════════════════════════════════════════ -->
+      <div class="page" id="page-monitor">
+        <div class="full-page">
+          <div class="page-header">
+            <div>
+              <div class="page-title">Live Monitor</div>
+              <div class="page-sub">Full camera view with real-time detection overlays</div></div><div class="input-mode-bar" id="input-mode-bar" style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button type="button" class="btn btn-ghost" data-input-mode="webcam">Webcam</button><button type="button" class="btn btn-ghost" data-input-mode="video">Video file</button><input type="file" id="video-upload-input" accept="video/*" style="display:none"><button type="button" class="btn btn-ghost" id="btn-model-info">Model info</button></div>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-primary" data-action="start">▶ START</button>
+              <button class="btn btn-danger"  data-action="stop">■ STOP</button>
+            </div>
+          </div>
+
+          <div class="camera-viewport" style="flex:1">
+            <img src="/video_feed" alt="Live monitor feed" style="width:100%;height:100%;object-fit:contain;background:#000">
+            <div class="camera-overlay-info">
+              <div class="live-badge" style="display:flex">
+                <div class="live-dot"></div> LIVE
+              </div>
+            </div>
+          </div>
+
+          <div class="heuristic-note">
+            ⚠ POTENTIALLY SUSPICIOUS ACTIVITY DETECTION · HEURISTIC SCORING · ALL ALERTS REQUIRE HUMAN VERIFICATION
+          </div>
+        </div>
+      </div><!-- /page-monitor -->
+
+
+      <!-- ══════════════════════════════════════════════ -->
+      <!-- PAGE: ACTIVITY EVENTS                         -->
+      <!-- ══════════════════════════════════════════════ -->
+      <div class="page" id="page-events">
+        <div class="full-page">
+          <div class="page-header">
+            <div>
+              <div class="page-title">Activity Events</div>
+              <div class="page-sub">Persistent security database (<code style="font-size:10px;color:var(--accent)">events.db</code>) & CSV logs</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <input type="text" id="event-search-input" placeholder="Search person/event..." class="config-input" style="max-width:140px;height:28px;font-size:11px;padding:2px 8px">
+              <input type="date" id="event-date-filter" class="config-input" style="max-width:130px;height:28px;font-size:11px;padding:2px 6px">
+              <div class="filter-tabs">
+                <div class="filter-tab active" data-filter="all">All</div>
+                <div class="filter-tab" data-filter="interaction">Interactions</div>
+                <div class="filter-tab" data-filter="suspicious">Suspicious</div>
+                <div class="filter-tab" data-filter="alerts">Alerts</div>
+              </div>
+              <button class="refresh-btn" id="btn-refresh-events">↺ Refresh</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>TIME</th>
+                  <th>PERSON</th>
+                  <th>EVENT</th>
+                  <th>SCORE</th>
+                  <th>STATUS</th>
+                  <th>EVIDENCE</th>
+                </tr>
+              </thead>
+              <tbody id="events-tbody">
+                <tr>
+                  <td colspan="6">
+                    <div class="empty-state">
+                      <span class="icon">📋</span>
+                      <span>No events logged yet. Start detection to generate events.</span>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div><!-- /page-events -->
+
+
+      <!-- ══════════════════════════════════════════════ -->
+      <!-- PAGE: EVIDENCE                                -->
+      <!-- ══════════════════════════════════════════════ -->
+      <div class="page" id="page-evidence">
+        <div class="full-page">
+          <div class="page-header">
+            <div>
+              <div class="page-title">Evidence</div>
+              <div class="page-sub">Alert screenshots saved to <code style="font-size:10px;color:var(--accent)">evidence/</code></div>
+            </div>
+            <button class="refresh-btn" id="btn-refresh-evidence">↺ Refresh</button>
+          </div>
+          <div class="heuristic-note" style="text-align:left;padding:8px 14px">
+            ⚠ HUMAN VERIFICATION REQUIRED — Screenshots are saved automatically when suspicious activity alerts trigger.
+            All subjects are identified by anonymous tracking IDs only. No identity data is stored.
+          </div>
+          <div class="evidence-grid" id="evidence-grid">
+            <div class="evidence-empty">
+              <div class="icon">⟳</div>
+              <div>Loading evidence…</div>
+            </div>
+          </div>
+        </div>
+      </div><!-- /page-evidence -->
+
+
+      <!-- ══════════════════════════════════════════════ -->
+      <!-- PAGE: ANALYTICS                               -->
+      <!-- ══════════════════════════════════════════════ -->
+      <div class="page" id="page-analytics">
+        <div class="full-page">
+          <div class="page-header">
+            <div>
+              <div class="page-title">Analytics</div>
+              <div class="page-sub">Real session data only — no synthetic or fake statistics</div>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button class="refresh-btn" id="btn-export-report" title="TXT report">⬇ Export TXT</button>
+              <button class="refresh-btn" id="btn-export-pdf" title="PDF shift report">⬇ Export PDF</button>
+              <button class="refresh-btn" id="btn-refresh-analytics">↺ Refresh</button>
+            </div>
+          </div>
+
+          <!-- Key stats -->
+          <div class="analytics-grid">
+            <div class="analytics-card">
+              <div class="analytics-card-title">PEOPLE DETECTED</div>
+              <div class="analytics-number" id="an-detected">—</div>
+            </div>
+            <div class="analytics-card">
+              <div class="analytics-card-title">TOTAL INTERACTIONS</div>
+              <div class="analytics-number" id="an-interactions">—</div>
+            </div>
+            <div class="analytics-card">
+              <div class="analytics-card-title">SUSPICIOUS EVENTS</div>
+              <div class="analytics-number" id="an-suspicious" style="color:var(--danger)">—</div>
+            </div>
+            <div class="analytics-card">
+              <div class="analytics-card-title">ALERTS TRIGGERED</div>
+              <div class="analytics-number" id="an-alerts" style="color:var(--danger)">—</div>
+            </div>
+            <div class="analytics-card">
+              <div class="analytics-card-title">AVERAGE FPS</div>
+              <div class="analytics-number" id="an-fps" style="color:var(--accent)">—</div>
+            </div>
+            <div class="analytics-card">
+              <div class="analytics-card-title">AVG INFERENCE</div>
+              <div class="analytics-number" id="an-inf">—</div>
+              <div style="font-size:10px;color:var(--text-muted)">milliseconds</div>
+            </div>
+          </div>
+
+          <!-- Charts row -->
+          <div style="display:flex;gap:12px;flex:1;min-height:0">
+
+            <div class="chart-container" style="flex:1">
+              <div class="chart-title">Events by Type</div>
+              <div style="flex:1;position:relative;min-height:0">
+                <canvas id="chart-events" style="max-height:200px"></canvas>
+              </div>
+            </div>
+
+            <div class="chart-container" style="flex:1">
+              <div class="chart-title">Suspicion Score Distribution</div>
+              <div style="flex:1;position:relative;min-height:0">
+                <canvas id="chart-scores" style="max-height:200px"></canvas>
+              </div>
+            </div>
+
+            <div class="chart-container" style="flex:1">
+              <div class="chart-title">Interaction Heatmap</div>
+              <div id="heatmap-wrap" style="flex:1;display:flex;align-items:center;justify-content:center;min-height:160px">
+                <canvas id="chart-heatmap" width="180" height="140" style="image-rendering:pixelated;border-radius:6px;border:1px solid var(--border)"></canvas>
+              </div>
+              <div style="font-size:9px;color:var(--text-muted);margin-top:4px">
+                FP: <span id="an-fp">0</span> · Confirmed: <span id="an-conf">0</span> · Eff. threshold: <span id="an-eff-thr">—</span>
+              </div>
+            </div>
+
+          </div>
+
+          <div style="font-size:9.5px;color:var(--text-muted);text-align:center;flex-shrink:0">
+            Session duration: <span class="text-mono" id="an-duration">—</span>
+            &nbsp;·&nbsp; All data is from the current session only &nbsp;·&nbsp;
+            No historical data is stored between sessions
+          </div>
+
+        </div>
+      </div><!-- /page-analytics -->
+
+
+      <!-- ══════════════════════════════════════════════ -->
+      <!-- PAGE: CONFIGURATION                           -->
+      <!-- ══════════════════════════════════════════════ -->
+      <div class="page" id="page-config">
+        <div class="full-page">
+          <div class="page-header">
+            <div>
+              <div class="page-title">Configuration</div>
+              <div class="page-sub">Runtime settings — saved changes apply live, on the very next frame, no restart needed</div>
+            </div>
+            <button class="btn btn-primary" id="cfg-save-btn">✓ SAVE CHANGES</button>
+          </div>
+
+          <div class="config-grid" style="flex:1;overflow-y:auto">
+
+            <!-- Camera -->
+            <div class="config-section">
+              <div class="config-section-title">◎ CAMERA</div>
+
+              <div class="config-row">
+                <div>
+                  <div class="config-label">Performance Preset</div>
+                  <div class="config-desc">Fast (CPU) · Balanced · Accurate (GPU / quality). Applies imgsz, resolution, skip.</div>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <button type="button" class="btn btn-ghost" id="preset-fast" onclick="applyPreset('fast')">Fast</button>
+                  <button type="button" class="btn btn-ghost" id="preset-balanced" onclick="applyPreset('balanced')">Balanced</button>
+                  <button type="button" class="btn btn-ghost" id="preset-accurate" onclick="applyPreset('accurate')">Accurate</button>
+                </div>
+              </div>
+
+              <div class="config-row">
+                <div>
+                  <div class="config-label">Camera source list</div>
+                  <div class="config-desc">Switch source (from CAMERA_SOURCES env or current ID). Restart detection to apply.</div>
+                </div>
+                <select class="config-input" id="cfg-CAMERA_SELECT" style="min-width:180px">
+                  <option value="0">Camera 0</option>
+                </select>
+              </div>
+
+              <div class="config-row">
+                <div>
+                  <div class="config-label">Camera ID / Video Source</div>
+                  <div class="config-desc">Webcam index (0 = first camera), or a video file path / stream URL for testing without a webcam</div>
+                </div>
+                <input class="config-input" id="cfg-CAMERA_ID" type="text" value="0" placeholder="0, 1, path/to/video.mp4, or rtsp://...">
+              </div>
+              <div class="config-row">
+                <div>
+                  <div class="config-label">Frame Width</div>
+                  <div class="config-desc">Capture resolution width in pixels</div>
+                </div>
+                <input class="config-input" id="cfg-FRAME_WIDTH" type="number" min="320" value="960">
+              </div>
+              <div class="config-row">
+                <div>
+                  <div class="config-label">Frame Height</div>
+                  <div class="config-desc">Capture resolution height in pixels</div>
+                </div>
+                <input class="config-input" id="cfg-FRAME_HEIGHT" type="number" min="240" value="540">
+              </div>
+              <div class="config-row">
+                <div>
+                  <div class="config-label">Process Every N Frames</div>
+                  <div class="config-desc">1 = every frame; 2+ = skip frames (higher FPS on CPU)</div>
+                </div>
+                <input class="config-input" id="cfg-PROCESS_EVERY_N_FRAMES" type="number" min="1" max="10" value="1">
+              </div>
+              <div class="config-row">
+                <div>
+                  <div class="config-label">YOLO Image Size (IMGSZ)</div>
+                  <div class="config-desc">320 / 416 / 640 — lower = much faster on CPU (default 416)</div>
+                </div>
+                <input class="config-input" id="cfg-IMGSZ" type="number" min="160" max="1280" step="32" value="416">
+              </div>
+              <div class="config-row">
+                <div>
+                  <div class="config-label">Object Detection Every N</div>
+                  <div class="config-desc">Run object model every N processed frames (pose still runs each time)</div>
+                </div>
+                <input class="config-input" id="cfg-DETECTION_EVERY_N_FRAMES" type="number" min="1" max="10" value="4">
+              </div>
+              <div class="config-row">
+                <div>
+                  <div class="config-label">Detect objects (phone, bag…)</div>
+                  <div class="config-desc">OFF = higher FPS. ON for products. Security mode can force scans.</div>
+                </div>
+                <div class="toggle-switch on" id="cfg-ENABLE_OBJECT_DETECTION" data-value="1" title="Toggle object detection"></div>
+              </div>
+              <div class="config-row">
+                <div>
+                  <div class="config-label">Security mode (harmful items)</div>
+                  <div class="config-desc">Alerts on knife / scissors / baseball bat (COCO). Gun needs weapon_model.pt. Always requires human verification.</div>
+                </div>
+                <div class="toggle-switch on" id="cfg-SECURITY_MODE" data-value="1" title="Security mode"></div>
+              </div>
+            </div>
+
+            <!-- AI Model -->
+            <div class="config-section">
+              <div class="config-section-title">◈ AI ENGINE</div>
+
+              <div class="config-row">
+                <div>
+                  <div class="config-label">Confidence Threshold</div>
+                  <div class="config-desc">Minimum detection confidence (0.0 – 1.0)</div>
+                </div>
+                <input class="config-input" id="cfg-CONFIDENCE_THRESHOLD" type="number" step="0.05" min="0.1" max="1.0" value="0.35">
+              </div>
+              <div class="config-row">
+                <div>
+                  <div class="config-label">Suspicion Threshold</div>
+                  <div class="config-desc">Heuristic score required to flag as suspicious (0.0 – 1.0)</div>
+                </div>
+                <input class="config-input" id="cfg-SUSPICION_THRESHOLD" type="number" step="0.05" min="0.3" max="1.0" value="0.7">
+              </div>
+              <div class="config-row">
+                <div>
+                  <div class="config-label">History Length</div>
+                  <div class="config-desc">Frames kept per person for temporal analysis</div>
+                </div>
+                <input class="config-input" id="cfg-HISTORY_LENGTH" type="number" min="5" max="120" value="30">
+              </div>
+              <div class="config-row">
+                <div>
+                  <div class="config-label">Clean Camera Feed</div>
+                  <div class="config-desc">Keep the video free of boxes/labels — all detection detail shows in the side panels instead</div>
+                </div>
+                <div class="toggle-switch" id="cfg-CLEAN_CAMERA_FEED" title="Toggle clean video feed"></div>
+              </div>
+              <div class="config-row">
+                <div>
+                  <div class="config-label">Debug Overlay</div>
+                  <div class="config-desc">Show per-person score breakdown in video</div>
+                </div>
+                <div class="toggle-switch" id="cfg-DEBUG" title="Toggle debug overlay"></div>
+              </div>
+              <div class="config-row">
+                <div>
+                  <div class="config-label">Night Mode AI Enhancement</div>
+                  <div class="config-desc">Adaptive CLAHE low-light enhancement for AI inference in dark environments.</div>
+                </div>
+                <div class="toggle-switch on" id="cfg-NIGHT_MODE_ENHANCE" data-value="1" title="Night mode AI inference enhancement"></div>
+              </div>
+            </div>
+
+            <!-- Shelf ROI -->
+            <div class="config-section">
+              <div class="config-section-title">⬡ SHELF / PRODUCT ROI</div>
+
+              <div style="font-size:10px;color:var(--text-muted);margin-bottom:10px">
+                Define the shelf / product area rectangle in frame pixel coordinates.
+                Adjust based on your camera view and shelf position.
+              </div>
+
+              <div class="config-row">
+                <div><div class="config-label">Shelf X1 (left)</div></div>
+                <input class="config-input" id="cfg-SHELF_X1" type="number" min="0" value="100">
+              </div>
+              <div class="config-row">
+                <div><div class="config-label">Shelf Y1 (top)</div></div>
+                <input class="config-input" id="cfg-SHELF_Y1" type="number" min="0" value="100">
+              </div>
+              <div class="config-row">
+                <div><div class="config-label">Shelf X2 (right)</div></div>
+                <input class="config-input" id="cfg-SHELF_X2" type="number" min="0" value="600">
+              </div>
+              <div class="config-row">
+                <div><div class="config-label">Shelf Y2 (bottom)</div></div>
+                <input class="config-input" id="cfg-SHELF_Y2" type="number" min="0" value="450">
+              </div>
+            </div>
+
+            <!-- Alerts -->
+            
+              <div class="config-row" style="flex-direction:column;align-items:stretch">
+                <div class="config-label">Draw Shelf ROI on preview</div>
+                <div class="config-desc">Click-drag on the box to set shelf area. Coordinates fill the fields above. Save config after drawing.</div>
+                <canvas id="roi-canvas" width="640" height="360" style="width:100%;max-width:640px;height:auto;background:#0a0e18;border:1px solid var(--border);border-radius:8px;cursor:crosshair;margin-top:8px"></canvas>
+                <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+                  <button type="button" class="btn btn-ghost" id="btn-roi-clear">Clear drag</button>
+                  <button type="button" class="btn btn-ghost" id="btn-roi-from-fields">Load from fields</button>
+                </div>
+              </div>
+
+            <div class="config-section">
+              <div class="config-section-title">⚠ ALERT SYSTEM</div>
+
+              <div class="config-row">
+                <div>
+                  <div class="config-label">Alert Cooldown (seconds)</div>
+                  <div class="config-desc">Minimum seconds between alerts for the same person</div>
+                </div>
+                <input class="config-input" id="cfg-ALERT_COOLDOWN" type="number" min="1" max="120" value="10">
+              </div>
+
+              <div style="margin-top:16px;padding:12px;background:var(--danger-dim);border:1px solid rgba(255,69,96,0.2);border-radius:var(--radius-sm)">
+                <div style="font-size:10px;font-weight:700;color:var(--danger);margin-bottom:6px">⚠ SAFETY NOTICE</div>
+                <div style="font-size:10px;color:var(--text-secondary);line-height:1.6">
+                  This system uses HEURISTIC SCORING only. All alerts are behavioural observations
+                  and require HUMAN VERIFICATION before any action is taken.
+                  This system does NOT identify individuals, make criminal accusations,
+                  or process biometric data.
+                </div>
+              </div>
+
+              <div style="margin-top:10px;padding:10px;background:var(--accent-dim);border:1px solid var(--border-accent);border-radius:var(--radius-sm)">
+                <div style="font-size:10px;color:var(--text-secondary)">
+                  Saved changes apply immediately — even while detection is running.
+                  No stop/restart needed. Existing tracked people keep their history
+                  when settings like the shelf ROI change mid-session.
+                </div>
+              </div>
+            </div>
+
+          </div><!-- /config-grid -->
+        </div>
+      </div><!-- /page-config -->
+
+    </div><!-- /content-area -->
+  </div><!-- /main-area -->
+</div><!-- /layout -->
+
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- ALERT OVERLAY (bottom-right panel)                       -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="alert-overlay" id="alert-overlay">
+  <div class="alert-header">
+    <span class="alert-icon">⚠</span>
+    <span class="alert-title">POTENTIALLY SUSPICIOUS ACTIVITY</span>
+    <button class="alert-close" id="alert-dismiss-btn" onclick="dismissAlert()">✕</button>
+  </div>
+
+  <div class="alert-body">
+    <div class="alert-field">
+      <span class="alert-field-label">PERSON ID</span>
+      <span class="alert-field-value" id="alert-person-id">—</span>
+    </div>
+    <div class="alert-field">
+      <span class="alert-field-label">HEURISTIC SCORE</span>
+      <span class="alert-field-value" id="alert-score">—</span>
+    </div>
+  </div>
+
+  <div style="font-size:9px;font-weight:700;letter-spacing:.08em;color:var(--text-muted);margin-bottom:4px">CONTRIBUTING SIGNALS</div>
+  <div class="alert-signals" id="alert-signals">
+    <!-- Populated by JS -->
+  </div>
+
+  <div class="alert-status">⚠ HUMAN VERIFICATION REQUIRED</div>
+
+  <div style="font-size:9px;color:var(--text-muted);text-align:right;margin-bottom:8px">
+    <span id="alert-time">—</span>
+  </div>
+
+  <div class="alert-actions">
+    <button class="btn btn-ghost" id="alert-view-btn" style="display:none">⬡ VIEW</button>
+    <button class="btn btn-ghost" id="alert-fp-btn" style="color:var(--text-secondary)" title="Mark this alert as a false positive for later review">🚫 NOT SUSPICIOUS</button>
+    <button class="btn btn-danger" onclick="dismissAlert()">DISMISS</button>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- NOTIFICATION TOASTS                                       -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="notifications" id="notifications"></div>
+
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- SCRIPTS                                                   -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<script>
+  // Override Chart.js defaults after it loads
+  document.addEventListener('DOMContentLoaded', () => {
+    if (typeof Chart !== 'undefined') {
+      Chart.defaults.color = '#64748b';
+      Chart.defaults.borderColor = 'rgba(255,255,255,0.06)';
+    }
+  });
+
+  function openFullscreen() {
+    // Prefer the visible camera viewport (4-screen command grid or live monitor page)
+    let el = document.getElementById('tri-screen-layout') || document.getElementById('camera-viewport');
+    const mon = document.querySelector('#page-monitor .camera-viewport');
+    if (mon && document.getElementById('page-monitor')?.classList.contains('active')) {
+      el = mon;
+    }
+    if (!el) return;
+    // Toggle: if already fullscreen, exit
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      const exit = document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen || document.msExitFullscreen;
+      if (exit) exit.call(document);
+      return;
+    }
+    const req = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
+    if (!req) return;
+    const result = req.call(el);
+    if (result && typeof result.catch === 'function') result.catch(() => {});
+  }
+  window.openFullscreen = openFullscreen;
+
+  function dismissAlert() {
+    const overlay = document.getElementById('alert-overlay');
+    if (overlay) overlay.classList.remove('visible');
+  }
+</script>
+<script src="/static/js/app.js?v=2.4"></script>
+
+<!-- UI Settings drawer -->
+<div class="ui-settings-backdrop" id="ui-settings-backdrop" onclick="closeUiSettings()"></div>
+<aside class="ui-settings-drawer" id="ui-settings-drawer" role="dialog" aria-label="UI Settings">
+  <div class="ui-settings-head">
+    <h2>UI Settings</h2>
+    <button class="btn btn-ghost btn-sm" onclick="closeUiSettings()" aria-label="Close">✕</button>
+  </div>
+  <div class="ui-settings-body">
+    <div class="ui-set-section">
+      <div class="ui-set-label">Theme</div>
+      <div class="ui-set-options" id="ui-theme-options">
+        <button type="button" class="ui-chip" data-theme="dark" onclick="setUiTheme('dark')">Dark</button>
+        <button type="button" class="ui-chip" data-theme="light" onclick="setUiTheme('light')">Light</button>
+        <button type="button" class="ui-chip" data-theme="ops" onclick="setUiTheme('ops')">Ops Green</button>
+      </div>
+    </div>
+    <div class="ui-set-section">
+      <div class="ui-set-label">Density</div>
+      <div class="ui-set-options" id="ui-density-options">
+        <button type="button" class="ui-chip" data-density="comfortable" onclick="setUiDensity('comfortable')">Comfortable</button>
+        <button type="button" class="ui-chip" data-density="compact" onclick="setUiDensity('compact')">Compact</button>
+      </div>
+    </div>
+    <div class="ui-set-section">
+      <div class="ui-set-label">Layout</div>
+      <div class="ui-set-row">
+        <span>Collapse sidebar</span>
+        <button type="button" class="ui-toggle" id="ui-toggle-sidebar" onclick="toggleSidebarCollapsed()" aria-label="Collapse sidebar"></button>
+      </div>
+    </div>
+    <div class="ui-set-section">
+      <div class="ui-set-label">Quick actions</div>
+      <div class="ui-set-options">
+        <button type="button" class="ui-chip" onclick="resetUiSettings()">Reset defaults</button>
+      </div>
+      <p class="ui-set-hint">Preferences are saved in this browser (localStorage).</p>
+    </div>
+  </div>
+</aside>
+
+</body>
+</html>

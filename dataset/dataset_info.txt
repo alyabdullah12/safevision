@@ -1,0 +1,37 @@
+SafeVision Monitor / AI Vision Classification Dataset
+======================================================
+Total classes: 40
+Harmful / weapon classes (9): handgun, rifle, shotgun, knife, machete, axe, scissors, baseball_bat, metal_rod
+Normal / everyday classes (30): mobile_phone ... charger
+Catch-all: other_object
+
+Split target: 70% train / 15% val / 15% test
+Per-class target: 300–1000 images (user must populate; structure is ready)
+
+Recommended resolution for training: 224x224 (MobileNet/YOLO-cls) or 320x320
+Preprocessing: letterbox/resize, RGB, ImageNet normalize
+Augmentation (train): hflip, rotation ±15°, color jitter, scale, translate
+Framework: Ultralytics YOLO classification (yolo11n-cls) — CPU-friendly, matches existing project stack
+
+STATUS: Folder structure created. Images are NOT included.
+Populate from legal public sources only. See classification/DATA_SOURCES.md
+Prevent train/val/test leakage. Do not duplicate images across splits.
+
+Safety policy:
+- Harmful predictions are POTENTIAL only and require HUMAN VERIFICATION.
+- Never treat classifier output as proof of an incident.
+
+
+LAST TRAINING (real data merge)
+================================
+Sources:
+  - Guns dataset (archive 1): ~333 images → handgun class
+  - Fruit dataset (archive 3): ~300 images → other_object class
+  - Synthetic seeds: remaining sparse classes (pipeline only)
+
+Train images: ~591 across 10 non-empty classes
+Val top-1 accuracy: ~88.5%
+Val top-5 accuracy: ~94.2%
+Model: models/classifier_best.pt (YOLO11n-cls)
+
+Note: Empty classes still need real photos for production accuracy.

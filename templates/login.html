@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In · AI Vision Command Center</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <style>
+    body {
+      display: flex; align-items: center; justify-content: center;
+      min-height: 100vh; margin: 0;
+      background: radial-gradient(1200px 600px at 50% -10%, rgba(0,212,255,0.08), transparent),
+                  var(--bg-base);
+    }
+    .login-card {
+      width: 360px; max-width: 92vw;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px 28px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+    .login-logo { display:flex; align-items:center; gap:10px; margin-bottom: 22px; }
+    .login-logo .dot { width:10px;height:10px;border-radius:50%;background:var(--accent); box-shadow:0 0 12px var(--accent-glow); }
+    .login-logo .title { font-weight:700; letter-spacing:.06em; color:var(--text-primary); font-size:14px; }
+    .login-logo .sub { font-size:9px; letter-spacing:.08em; color:var(--text-muted); }
+    .login-sub { font-size:12px; color:var(--text-secondary); margin-bottom:20px; line-height:1.5; }
+    label { display:block; font-size:10px; letter-spacing:.06em; color:var(--text-muted); margin-bottom:6px; text-transform:uppercase; }
+    input[type=password] {
+      width:100%; box-sizing:border-box; padding:10px 12px; margin-bottom:16px;
+      background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius-sm);
+      color:var(--text-primary); font-size:14px; font-family: var(--font-mono, monospace);
+    }
+    input[type=password]:focus { outline:none; border-color:var(--accent); }
+    button.login-btn {
+      width:100%; padding:11px; border:none; border-radius:var(--radius-sm);
+      background:var(--accent); color:#03222b; font-weight:700; letter-spacing:.04em;
+      font-size:13px; cursor:pointer;
+    }
+    button.login-btn:hover { filter:brightness(1.08); }
+    .login-error {
+      background:var(--danger-dim); border:1px solid rgba(255,69,96,0.25); color:var(--danger);
+      font-size:11px; padding:8px 10px; border-radius:var(--radius-sm); margin-bottom:16px;
+    }
+    .login-note {
+      margin-top:18px; font-size:9.5px; color:var(--text-muted); line-height:1.6;
+      border-top:1px solid var(--border); padding-top:12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="dot"></div>
+      <div>
+        <div class="title">AI VISION</div>
+        <div class="sub">COMMAND CENTER</div>
+      </div>
+    </div>
+    <div class="login-sub">Sign in to access the live detection dashboard.</div>
+
+    {% if error %}
+      <div class="login-error">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST">
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" autofocus required autocomplete="current-password">
+      <button type="submit" class="login-btn">SIGN IN</button>
+    </form>
+
+    <div class="login-note">
+      ⚠ HEURISTIC PROTOTYPE · HUMAN VERIFICATION REQUIRED<br>
+      Default password is set in <code>START.bat</code> (<code>AIVISION_PASSWORD</code>).<br>
+      Optional manager password: <code>AIVISION_MANAGER_PASSWORD</code> env var.
+    </div>
+  </div>
+</body>
+</html>

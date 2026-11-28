@@ -1,0 +1,119 @@
+{
+  "overall_accuracy": 57.16,
+  "macro_precision": 54.1,
+  "macro_recall": 52.45,
+  "macro_f1": 53.17,
+  "weighted_f1": 57.45,
+  "total_samples": 3604,
+  "is_subset": false,
+  "per_class_accuracy": {
+    "angry": 44.88,
+    "disgust": 35.48,
+    "fear": 34.24,
+    "happy": 80.71,
+    "neutral": 56.98,
+    "sad": 46.63,
+    "surprise": 68.24
+  },
+  "per_class_precision": {
+    "angry": 47.0,
+    "disgust": 41.51,
+    "fear": 33.15,
+    "happy": 83.68,
+    "neutral": 52.36,
+    "sad": 43.96,
+    "surprise": 77.03
+  },
+  "per_class_recall": {
+    "angry": 44.88,
+    "disgust": 35.48,
+    "fear": 34.24,
+    "happy": 80.71,
+    "neutral": 56.98,
+    "sad": 46.63,
+    "surprise": 68.24
+  },
+  "per_class_f1": {
+    "angry": 45.91,
+    "disgust": 38.26,
+    "fear": 33.68,
+    "happy": 82.17,
+    "neutral": 54.57,
+    "sad": 45.26,
+    "surprise": 72.37
+  },
+  "support": {
+    "angry": 488,
+    "disgust": 62,
+    "fear": 517,
+    "happy": 902,
+    "neutral": 623,
+    "sad": 609,
+    "surprise": 403
+  },
+  "confusion_matrix": [
+    [
+      219,
+      11,
+      93,
+      22,
+      73,
+      64,
+      6
+    ],
+    [
+      19,
+      22,
+      14,
+      2,
+      1,
+      4,
+      0
+    ],
+    [
+      78,
+      10,
+      177,
+      19,
+      64,
+      107,
+      62
+    ],
+    [
+      20,
+      2,
+      47,
+      728,
+      40,
+      52,
+      13
+    ],
+    [
+      39,
+      1,
+      48,
+      48,
+      355,
+      132,
+      0
+    ],
+    [
+      80,
+      7,
+      82,
+      24,
+      131,
+      284,
+      1
+    ],
+    [
+      11,
+      0,
+      73,
+      27,
+      14,
+      3,
+      275
+    ]
+  ]
+}

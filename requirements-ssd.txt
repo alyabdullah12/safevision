@@ -1,0 +1,4 @@
+# SSD MobileNet (torchvision)
+-r requirements-core.txt
+torch
+torchvision

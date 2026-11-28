@@ -1,0 +1,23 @@
+============================================================
+FACE EXPRESSION DATASET INSPECTION & SPLIT REPORT
+============================================================
+
+Source: Real Facial Expression Dataset (FER-2013 derived)
+Total images: 35887
+Total classes: 7
+Classes: ['angry', 'disgust', 'fear', 'happy', 'neutral', 'sad', 'surprise']
+
+Class Breakdown across Splits:
+Class        | Train    | Val      | Test     | Total   
+----------------------------------------------------
+angry        | 3986     | 499      | 488      | 4973    
+disgust      | 439      | 51       | 62       | 552     
+fear         | 4114     | 518      | 517      | 5149    
+happy        | 7190     | 903      | 902      | 8995    
+neutral      | 4952     | 621      | 623      | 6196    
+sad          | 4834     | 610      | 609      | 6053    
+surprise     | 3160     | 406      | 403      | 3969    
+----------------------------------------------------
+TOTAL        | 28675    | 3608     | 3604     | 35887   
+
+Data Leakage Verification: ZERO duplicate hashes between splits (PASS)

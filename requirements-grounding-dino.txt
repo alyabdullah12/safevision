@@ -1,0 +1,6 @@
+# Grounding DINO — optional open-vocabulary detector
+# Heavy dependencies; slower; optional only.
+-r requirements-core.txt
+# Install only if you accept the extra weight:
+# pip install groundingdino-py  (or follow official repo)
+# The application will show "Unavailable" if the package is missing.

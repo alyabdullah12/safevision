@@ -1,0 +1,26 @@
+============================================================
+FACIAL EXPRESSION RECOGNITION - CLASSIFICATION REPORT
+Evaluated on 100% Unseen Test Set (Zero Leakage)
+============================================================
+
+              precision     recall   f1-score    support
+
+       angry     0.4700     0.4488     0.4591        488
+     disgust     0.4151     0.3548     0.3826         62
+        fear     0.3315     0.3424     0.3368        517
+       happy     0.8368     0.8071     0.8217        902
+     neutral     0.5236     0.5698     0.5457        623
+         sad     0.4396     0.4663     0.4526        609
+    surprise     0.7703     0.6824     0.7237        403
+
+    accuracy                           0.5716       3604
+   macro avg     0.5410     0.5245     0.5317       3604
+weighted avg     0.5787     0.5716     0.5745       3604
+
+
+Summary Metrics:
+Accuracy:          57.16%
+Macro Precision:   54.10%
+Macro Recall:      52.45%
+Macro F1-Score:    53.17%
+Weighted F1-Score: 57.45%

@@ -1,0 +1,3 @@
+# RT-DETR (Ultralytics implementation)
+-r requirements-yolo.txt
+# rtdetr-l.pt will be downloaded on first use if not present

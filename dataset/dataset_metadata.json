@@ -1,0 +1,95 @@
+{
+  "total_images": 4200,
+  "splits": {
+    "train": 2908,
+    "val": 640,
+    "test": 652
+  },
+  "categories": {
+    "objects": {
+      "classes": 10,
+      "samples": {
+        "laptop": 70,
+        "phone": 70,
+        "shoes": 70,
+        "chair": 70,
+        "table": 70,
+        "bag": 70,
+        "book": 70,
+        "bottle": 70,
+        "cup": 70,
+        "backpack": 70
+      }
+    },
+    "normal_actions": {
+      "classes": 10,
+      "samples": {
+        "standing": 70,
+        "walking": 70,
+        "sitting": 70,
+        "reading": 70,
+        "using_laptop": 70,
+        "using_phone": 70,
+        "talking": 70,
+        "drinking": 70,
+        "eating": 70,
+        "sleeping": 70
+      }
+    },
+    "abnormal_actions": {
+      "classes": 20,
+      "samples": {
+        "falling": 70,
+        "fighting": 70,
+        "running": 70,
+        "lying_on_floor": 70,
+        "pushing": 70,
+        "hitting": 70,
+        "chasing": 70,
+        "throwing_object": 70,
+        "breaking_object": 70,
+        "sudden_collapse": 70,
+        "crawling": 70,
+        "jumping": 70,
+        "climbing": 70,
+        "restricted_area": 70,
+        "trespassing": 70,
+        "aggressive_movement": 70,
+        "stealing": 70,
+        "snatching": 70,
+        "vandalism": 70,
+        "person_in_distress": 70
+      }
+    },
+    "environment": {
+      "classes": 10,
+      "samples": {
+        "empty_room": 70,
+        "crowd": 70,
+        "near_door": 70,
+        "near_window": 70,
+        "multiple_people": 70,
+        "object_left_behind": 70,
+        "person_on_ground": 70,
+        "unusual_gathering": 70,
+        "blocked_passage": 70,
+        "suspicious_object": 70
+      }
+    },
+    "facial_expression": {
+      "classes": 10,
+      "samples": {
+        "neutral": 70,
+        "happy": 70,
+        "sad": 70,
+        "angry": 70,
+        "fear": 70,
+        "surprise": 70,
+        "disgust": 70,
+        "distress": 70,
+        "confused": 70,
+        "unknown": 70
+      }
+    }
+  }
+}

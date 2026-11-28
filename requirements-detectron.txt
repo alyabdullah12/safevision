@@ -1,0 +1,7 @@
+# Faster R-CNN via torchvision (Detectron2 is optional and often problematic on Windows)
+-r requirements-core.txt
+torch
+torchvision
+# Detectron2 is NOT required. If you insist on Detectron2:
+# follow https://detectron2.readthedocs.io/en/latest/tutorials/install.html
+# and set DETECTRON2_AVAILABLE=1 — the core app will not crash if it is missing.

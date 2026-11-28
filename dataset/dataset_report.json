@@ -1,0 +1,14 @@
+{
+  "status": "structure_ready_images_not_bulk_downloaded",
+  "reason": "Environment RAM/disk and license verification constraints. Pipeline and scripts exist.",
+  "classes": 40,
+  "split_target": {"train": 0.70, "val": 0.15, "test": 0.15},
+  "seed": 42,
+  "sources_documented_in": "classification/DATA_SOURCES.md",
+  "classifier_last_train": {
+    "train_images_approx": 591,
+    "val_top1": 0.885,
+    "val_top5": 0.942,
+    "model": "models/classifier_best.pt"
+  }
+}

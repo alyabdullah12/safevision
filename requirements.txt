@@ -1,0 +1,8 @@
+# Default: core + YOLO (recommended starting point)
+-r requirements-yolo.txt
+# Optional extras (install only what you need):
+# -r requirements-rtdetr.txt
+# -r requirements-detectron.txt
+# -r requirements-ssd.txt
+# -r requirements-pose.txt
+# -r requirements-grounding-dino.txt

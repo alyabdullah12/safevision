@@ -1,0 +1,6 @@
+# YOLO11 family + RT-DETR (via Ultralytics)
+-r requirements-core.txt
+ultralytics>=8.3.0,<9
+lap>=0.5.12
+openvino>=2024.0.0
+# torch is pulled by ultralytics; use CPU or CUDA build as appropriate

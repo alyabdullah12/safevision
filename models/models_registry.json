@@ -1,0 +1,90 @@
+{
+  "models": {
+    "object_net": "models\\object_net.pt",
+    "action_net": "models\\action_net.pt",
+    "expression_net": "models\\expression_net.pt",
+    "scene_net": "models\\scene_net.pt",
+    "temporal_gru": "models\\temporal_gru.pt"
+  },
+  "taxonomies": {
+    "objects": [
+      "laptop",
+      "phone",
+      "shoes",
+      "chair",
+      "table",
+      "bag",
+      "book",
+      "bottle",
+      "cup",
+      "backpack"
+    ],
+    "actions": [
+      "standing",
+      "walking",
+      "sitting",
+      "reading",
+      "using_laptop",
+      "using_phone",
+      "talking",
+      "drinking",
+      "eating",
+      "sleeping",
+      "falling",
+      "fighting",
+      "running",
+      "lying_on_floor",
+      "pushing",
+      "hitting",
+      "chasing",
+      "throwing_object",
+      "breaking_object",
+      "sudden_collapse",
+      "crawling",
+      "jumping",
+      "climbing",
+      "restricted_area",
+      "trespassing",
+      "aggressive_movement",
+      "stealing",
+      "snatching",
+      "vandalism",
+      "person_in_distress"
+    ],
+    "expressions": [
+      "neutral",
+      "happy",
+      "sad",
+      "angry",
+      "fear",
+      "surprise",
+      "disgust",
+      "distress",
+      "confused",
+      "unknown"
+    ],
+    "scenes": [
+      "empty_room",
+      "crowd",
+      "near_door",
+      "near_window",
+      "multiple_people",
+      "object_left_behind",
+      "person_on_ground",
+      "unusual_gathering",
+      "blocked_passage",
+      "suspicious_object"
+    ],
+    "temporal_patterns": [
+      "Normal",
+      "Running",
+      "Collapse",
+      "Fighting",
+      "Crawling",
+      "Trespassing",
+      "Chasing",
+      "Loitering"
+    ]
+  },
+  "timestamp": "2026-09-13 13:21:09"
+}

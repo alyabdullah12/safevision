@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SafeVision — Research-Grade Multimodal Surveillance Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0b0f19;
+      --bg-card: #131b2e;
+      --bg-card-hover: #1c2742;
+      --border-color: #223150;
+      --text-main: #e2e8f0;
+      --text-muted: #8899b5;
+      --accent-cyan: #00e5ff;
+      --accent-blue: #2979ff;
+      --normal: #00e676;
+      --attention: #ffd600;
+      --suspicious: #ff9100;
+      --high-risk: #ff1744;
+      --unknown: #78909c;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    /* Top Navigation */
+    header {
+      background: #0f172a;
+      border-bottom: 1px solid var(--border-color);
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 14px;
+      height: 14px;
+      background: var(--accent-cyan);
+      border-radius: 50%;
+      box-shadow: 0 0 10px var(--accent-cyan);
+    }
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: #fff;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .header-stats {
+      display: flex;
+      gap: 20px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+    }
+    .stat-badge {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-color);
+      padding: 5px 12px;
+      border-radius: 6px;
+    }
+    .stat-badge span { color: var(--accent-cyan); font-weight: bold; }
+
+    /* Main Grid Layout */
+    .dashboard-container {
+      display: grid;
+      grid-template-columns: 1fr 420px;
+      gap: 16px;
+      padding: 16px;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* Left: Video & Timeline */
+    .video-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      height: 100%;
+      overflow-y: auto;
+    }
+    .video-container {
+      position: relative;
+      background: #000;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 480px;
+    }
+    .video-feed {
+      width: 100%;
+      height: 100%;
+      max-height: 520px;
+      object-fit: contain;
+    }
+    .video-osd {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(0, 0, 0, 0.7);
+      border: 1px solid rgba(255,255,255,0.1);
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: #fff;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .rec-dot {
+      width: 8px;
+      height: 8px;
+      background: #ff1744;
+      border-radius: 50%;
+      animation: blink 1s infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    /* Video Controls */
+    .controls-bar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      padding: 10px 16px;
+      border-radius: 8px;
+    }
+    .controls-bar select, .controls-bar button {
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid var(--border-color);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .controls-bar button:hover { background: #334155; }
+    .btn-primary { background: var(--accent-blue) !important; font-weight: 600; border-color: var(--accent-blue) !important; }
+    .btn-primary:hover { opacity: 0.9; }
+
+    /* Timeline & Event History */
+    .timeline-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 14px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 200px;
+    }
+    .card-header {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent-cyan);
+      letter-spacing: 0.5px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .timeline-list {
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .timeline-item {
+      background: rgba(255, 255, 255, 0.03);
+      border-left: 3px solid var(--normal);
+      padding: 8px 12px;
+      border-radius: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      transition: background 0.2s;
+    }
+    .timeline-item.attention { border-color: var(--attention); }
+    .timeline-item.suspicious { border-color: var(--suspicious); }
+    .timeline-item.high-risk { border-color: var(--high-risk); background: rgba(255, 23, 68, 0.08); }
+    .item-time { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-muted); }
+    .item-badge { padding: 2px 6px; border-radius: 3px; font-weight: 600; font-size: 10px; }
+
+    /* Right Column: Person Cards & Explainability */
+    .intel-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+      height: 100%;
+    }
+
+    /* Tracked Persons Container */
+    .persons-container {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .person-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 14px;
+      transition: border 0.2s;
+    }
+    .person-card.normal { border-color: var(--normal); }
+    .person-card.attention { border-color: var(--attention); }
+    .person-card.suspicious { border-color: var(--suspicious); }
+    .person-card.high-risk { border-color: var(--high-risk); box-shadow: 0 0 10px rgba(255, 23, 68, 0.2); }
+
+    .person-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .person-id {
+      font-weight: 700;
+      font-size: 14px;
+      color: #fff;
+    }
+    .risk-score-display {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    /* Risk Bar */
+    .risk-bar-track {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 4px;
+      height: 6px;
+      width: 100%;
+      margin: 8px 0;
+      overflow: hidden;
+    }
+    .risk-bar-fill {
+      height: 100%;
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    /* Multi-Modal Details Grid */
+    .modal-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 11px;
+    }
+    .modal-cell {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      padding: 6px 8px;
+      border-radius: 4px;
+    }
+    .modal-cell-label {
+      color: var(--text-muted);
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .modal-cell-val {
+      font-weight: 600;
+      margin-top: 2px;
+      color: #fff;
+    }
+
+    /* Explainable AI Panel */
+    .explain-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 14px;
+    }
+    .explain-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .explain-list li {
+      font-size: 11px;
+      padding: 6px 10px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.03);
+      border-left: 2px solid var(--accent-cyan);
+    }
+
+    /* Ethics / Safety Card */
+    .ethics-box {
+      background: rgba(0, 229, 255, 0.04);
+      border: 1px dashed rgba(0, 229, 255, 0.3);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 10.5px;
+      color: #94a3b8;
+      line-height: 1.4;
+    }
+    .ethics-box strong { color: var(--accent-cyan); }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header>
+    <div class="brand">
+      <div class="brand-icon"></div>
+      <div>
+        <div class="brand-title">SAFEVISION CCTV COMMAND CENTER</div>
+        <div class="brand-sub">Research-Grade Multimodal Surveillance & Explainable Activity Detection</div>
+      </div>
+    </div>
+    <div class="header-stats">
+      <div class="stat-badge">CAMERA: <span id="hdr-cam">SCENARIO-01</span></div>
+      <div class="stat-badge">FPS: <span id="hdr-fps">0.0</span></div>
+      <div class="stat-badge">ACTIVE TARGETS: <span id="hdr-targets">0</span></div>
+      <div class="stat-badge">SCENE: <span id="hdr-scene">EMPTY_ROOM</span></div>
+    </div>
+  </header>
+
+  <!-- Main Layout -->
+  <div class="dashboard-container">
+
+    <!-- Left: Live Video Feed & Controls -->
+    <div class="video-panel">
+      <div class="video-container">
+        <img id="live-stream" class="video-feed" src="/video_feed" alt="Live Surveillance Feed">
+        <div class="video-osd">
+          <div class="rec-dot"></div>
+          <span id="osd-cam-label">CAM 01 — MULTIMODAL INFERENCE</span>
+          <span>|</span>
+          <span id="osd-clock">--:--:--</span>
+        </div>
+      </div>
+
+      <!-- Controls & Scenario Selector -->
+      <div class="controls-bar">
+        <label style="font-size:12px; color:var(--text-muted); font-weight:500;">Feed Source:</label>
+        <select id="select-source">
+          <option value="test_sequences/normal_walk_sit.mp4">Benchmark: Normal Walk & Sit</option>
+          <option value="test_sequences/sudden_collapse.mp4">Benchmark: Sudden Collapse / Fall</option>
+          <option value="test_sequences/restricted_intrusion.mp4">Benchmark: Restricted Intrusion</option>
+          <option value="test_sequences/unattended_bag.mp4">Benchmark: Unattended Bag Left Behind</option>
+          <option value="test_sequences/aggressive_altercation.mp4">Benchmark: Aggressive Altercation</option>
+          <option value="0">Physical Webcam (Camera #0)</option>
+        </select>
+        <button id="btn-switch-source" class="btn-primary">Load Stream</button>
+        <button id="btn-snapshot">Snapshot</button>
+        <button id="btn-reset" style="margin-left:auto;">Reset Session</button>
+      </div>
+
+      <!-- Activity Timeline Card -->
+      <div class="timeline-card">
+        <div class="card-header">
+          <span>EVENT TIMELINE & AUDIT TRAIL</span>
+          <span style="font-size:11px; font-weight:normal; color:var(--text-muted);">Real-Time Signals</span>
+        </div>
+        <div class="timeline-list" id="timeline-container">
+          <div class="timeline-item">
+            <div>
+              <span class="item-time">13:00:00</span>
+              <span style="margin-left:8px; font-weight:500;">System Initialized — Multimodal Engine Ready</span>
+            </div>
+            <span class="item-badge" style="background:#00e676; color:#000;">NORMAL</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Intel, Person Status, Explainability -->
+    <div class="intel-panel">
+
+      <!-- Active Tracked Persons -->
+      <div class="card-header">
+        <span>ACTIVE TRACKED INDIVIDUALS</span>
+        <span id="person-count-badge" class="stat-badge" style="padding:2px 8px;">0 Visible</span>
+      </div>
+
+      <div class="persons-container" id="persons-list">
+        <div style="padding:24px; text-align:center; color:var(--text-muted); font-size:12px;">
+          No active subjects currently in frame.
+        </div>
+      </div>
+
+      <!-- Explainable AI Panel -->
+      <div class="explain-card">
+        <div class="card-header">
+          <span>EXPLAINABLE AI RATIONALE</span>
+          <span style="font-size:10px; color:var(--accent-cyan);">Auditable Signals</span>
+        </div>
+        <p style="font-size:11px; color:var(--text-muted);">Primary observable factors contributing to current assessment:</p>
+        <ul class="explain-list" id="explain-container">
+          <li>System operating at baseline surveillance parameters.</li>
+        </ul>
+      </div>
+
+      <!-- Ethical Safeguards Box -->
+      <div class="ethics-box">
+        <strong>ETHICAL SURVEILLANCE DIRECTIVE:</strong><br>
+        Assessments are computed strictly from observable physical kinematics (velocity, posture orientation, object proximity, environmental boundary). Facial expression is strictly a secondary contextual signal (capped at 5%). Low-quality, occluded, or turned-away faces are strictly designated as <strong>Unknown</strong>. No identity, demographic profiling, or criminal intent is inferred.
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+    // Live Clock
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('osd-clock').textContent = now.toTimeString().split(' ')[0];
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Polling State API
+    async function fetchState() {
+      try {
+        const res = await fetch('/api/cctv_state');
+        if (!res.ok) return;
+        const data = await res.json();
+
+        // Update top stats
+        document.getElementById('hdr-fps').textContent = data.fps || '0.0';
+        document.getElementById('hdr-targets').textContent = data.persons ? data.persons.length : 0;
+        document.getElementById('hdr-scene').textContent = (data.scene || 'EMPTY_ROOM').toUpperCase();
+        document.getElementById('person-count-badge').textContent = `${data.persons ? data.persons.length : 0} Visible`;
+
+        // Update Persons Cards
+        const pContainer = document.getElementById('persons-list');
+        if (!data.persons || data.persons.length === 0) {
+          pContainer.innerHTML = '<div style="padding:24px; text-align:center; color:var(--text-muted); font-size:12px;">No active subjects currently in frame.</div>';
+        } else {
+          let html = '';
+          data.persons.forEach(p => {
+            const risk = p.risk_score || 0;
+            let levelClass = 'normal';
+            let barColor = 'var(--normal)';
+            if (risk > 80) { levelClass = 'high-risk'; barColor = 'var(--high-risk)'; }
+            else if (risk > 60) { levelClass = 'suspicious'; barColor = 'var(--suspicious)'; }
+            else if (risk > 30) { levelClass = 'attention'; barColor = 'var(--attention)'; }
+
+            const exprColor = p.expression === 'unknown' ? 'var(--unknown)' : (['fear', 'distress', 'angry'].includes(p.expression) ? 'var(--high-risk)' : 'var(--normal)');
+
+            html += `
+              <div class="person-card ${levelClass}">
+                <div class="person-card-header">
+                  <span class="person-id">Person #${String(p.id).padStart(2, '0')}</span>
+                  <span class="risk-score-display" style="color:${barColor};">${risk.toFixed(0)}%</span>
+                </div>
+                <div style="font-size:10px; font-weight:700; color:${barColor}; text-transform:uppercase; letter-spacing:0.5px;">${p.risk_level || 'NORMAL'}</div>
+
+                <div class="risk-bar-track">
+                  <div class="risk-bar-fill" style="width:${risk}%; background:${barColor};"></div>
+                </div>
+
+                <div class="modal-grid">
+                  <div class="modal-cell">
+                    <div class="modal-cell-label">Action</div>
+                    <div class="modal-cell-val">${p.action || 'Standing'}</div>
+                  </div>
+                  <div class="modal-cell">
+                    <div class="modal-cell-label">Facial Expression</div>
+                    <div class="modal-cell-val" style="color:${exprColor};">${p.expression ? p.expression.toUpperCase() : 'UNKNOWN'}</div>
+                  </div>
+                  <div class="modal-cell">
+                    <div class="modal-cell-label">Temporal Motion</div>
+                    <div class="modal-cell-val">${p.temporal_pattern || 'Normal'}</div>
+                  </div>
+                  <div class="modal-cell">
+                    <div class="modal-cell-label">Objects Nearby</div>
+                    <div class="modal-cell-val">${p.nearby_objects && p.nearby_objects.length > 0 ? p.nearby_objects.join(', ') : 'None'}</div>
+                  </div>
+                </div>
+              </div>
+            `;
+          });
+          pContainer.innerHTML = html;
+        }
+
+        // Update Explainability
+        const expContainer = document.getElementById('explain-container');
+        if (data.active_reasons && data.active_reasons.length > 0) {
+          expContainer.innerHTML = data.active_reasons.map(r => `<li>${r}</li>`).join('');
+        } else {
+          expContainer.innerHTML = '<li>All observed signals within normal baseline parameters.</li>';
+        }
+
+        // Update Timeline
+        if (data.recent_events && data.recent_events.length > 0) {
+          const tContainer = document.getElementById('timeline-container');
+          tContainer.innerHTML = data.recent_events.map(ev => {
+            let itemClass = 'normal';
+            let badgeBg = '#00e676';
+            if (ev.score > 80) { itemClass = 'high-risk'; badgeBg = '#ff1744'; }
+            else if (ev.score > 60) { itemClass = 'suspicious'; badgeBg = '#ff9100'; }
+            else if (ev.score > 30) { itemClass = 'attention'; badgeBg = '#ffd600'; }
+
+            return `
+              <div class="timeline-item ${itemClass}">
+                <div>
+                  <span class="item-time">${ev.ts}</span>
+                  <span style="margin-left:8px; font-weight:500;">Person #${String(ev.person_id).padStart(2,'0')}: ${ev.description}</span>
+                </div>
+                <span class="item-badge" style="background:${badgeBg}; color:#000;">${ev.score.toFixed(0)}%</span>
+              </div>
+            `;
+          }).join('');
+        }
+
+      } catch (err) {
+        console.error('State poll error:', err);
+      }
+    }
+
+    setInterval(fetchState, 800);
+    fetchState();
+
+    // Source Switcher
+    document.getElementById('btn-switch-source').addEventListener('click', async () => {
+      const src = document.getElementById('select-source').value;
+      const btn = document.getElementById('btn-switch-source');
+      btn.textContent = 'Loading...';
+      try {
+        const res = await fetch('/api/set_source', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ source: src })
+        });
+        const out = await res.json();
+        if (out.ok) {
+          document.getElementById('hdr-cam').textContent = src.split('/').pop().replace('.mp4', '').toUpperCase();
+          // Reload video image
+          const img = document.getElementById('live-stream');
+          img.src = '/video_feed?t=' + Date.now();
+        }
+      } catch (e) {
+        alert('Source change error: ' + e);
+      } finally {
+        btn.textContent = 'Load Stream';
+      }
+    });
+
+    // Reset button
+    document.getElementById('btn-reset').addEventListener('click', async () => {
+      await fetch('/api/reset', { method: 'POST' });
+      fetchState();
+    });
+
+    // Snapshot button
+    document.getElementById('btn-snapshot').addEventListener('click', async () => {
+      const res = await fetch('/api/snapshot', { method: 'POST' });
+      const out = await res.json();
+      if (out.ok) alert('Snapshot captured: ' + out.filename);
+    });
+  </script>
+</body>
+</html>

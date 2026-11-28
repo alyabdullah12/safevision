@@ -1,0 +1,408 @@
+{
+  "status": "PASS",
+  "total_files": 4200,
+  "corrupt_files": [],
+  "duplicates_found": 0,
+  "leakage_violations": 0,
+  "categories": {
+    "abnormal_actions": {
+      "classes": {
+        "aggressive_movement": {
+          "train": 36,
+          "val": 30,
+          "test": 4,
+          "total": 70
+        },
+        "breaking_object": {
+          "train": 50,
+          "val": 16,
+          "test": 4,
+          "total": 70
+        },
+        "chasing": {
+          "train": 48,
+          "val": 18,
+          "test": 4,
+          "total": 70
+        },
+        "climbing": {
+          "train": 58,
+          "val": 12,
+          "test": 0,
+          "total": 70
+        },
+        "crawling": {
+          "train": 34,
+          "val": 16,
+          "test": 20,
+          "total": 70
+        },
+        "falling": {
+          "train": 42,
+          "val": 16,
+          "test": 12,
+          "total": 70
+        },
+        "fighting": {
+          "train": 34,
+          "val": 24,
+          "test": 12,
+          "total": 70
+        },
+        "hitting": {
+          "train": 46,
+          "val": 4,
+          "test": 20,
+          "total": 70
+        },
+        "jumping": {
+          "train": 48,
+          "val": 16,
+          "test": 6,
+          "total": 70
+        },
+        "lying_on_floor": {
+          "train": 42,
+          "val": 16,
+          "test": 12,
+          "total": 70
+        },
+        "person_in_distress": {
+          "train": 54,
+          "val": 8,
+          "test": 8,
+          "total": 70
+        },
+        "pushing": {
+          "train": 58,
+          "val": 4,
+          "test": 8,
+          "total": 70
+        },
+        "restricted_area": {
+          "train": 42,
+          "val": 8,
+          "test": 20,
+          "total": 70
+        },
+        "running": {
+          "train": 40,
+          "val": 14,
+          "test": 16,
+          "total": 70
+        },
+        "snatching": {
+          "train": 40,
+          "val": 18,
+          "test": 12,
+          "total": 70
+        },
+        "stealing": {
+          "train": 52,
+          "val": 12,
+          "test": 6,
+          "total": 70
+        },
+        "sudden_collapse": {
+          "train": 26,
+          "val": 16,
+          "test": 28,
+          "total": 70
+        },
+        "throwing_object": {
+          "train": 54,
+          "val": 4,
+          "test": 12,
+          "total": 70
+        },
+        "trespassing": {
+          "train": 54,
+          "val": 8,
+          "test": 8,
+          "total": 70
+        },
+        "vandalism": {
+          "train": 54,
+          "val": 0,
+          "test": 16,
+          "total": 70
+        }
+      },
+      "total": 1400
+    },
+    "environment": {
+      "classes": {
+        "blocked_passage": {
+          "train": 50,
+          "val": 8,
+          "test": 12,
+          "total": 70
+        },
+        "crowd": {
+          "train": 50,
+          "val": 16,
+          "test": 4,
+          "total": 70
+        },
+        "empty_room": {
+          "train": 50,
+          "val": 16,
+          "test": 4,
+          "total": 70
+        },
+        "multiple_people": {
+          "train": 64,
+          "val": 0,
+          "test": 6,
+          "total": 70
+        },
+        "near_door": {
+          "train": 50,
+          "val": 16,
+          "test": 4,
+          "total": 70
+        },
+        "near_window": {
+          "train": 34,
+          "val": 12,
+          "test": 24,
+          "total": 70
+        },
+        "object_left_behind": {
+          "train": 46,
+          "val": 24,
+          "test": 0,
+          "total": 70
+        },
+        "person_on_ground": {
+          "train": 34,
+          "val": 16,
+          "test": 20,
+          "total": 70
+        },
+        "suspicious_object": {
+          "train": 48,
+          "val": 8,
+          "test": 14,
+          "total": 70
+        },
+        "unusual_gathering": {
+          "train": 50,
+          "val": 4,
+          "test": 16,
+          "total": 70
+        }
+      },
+      "total": 700
+    },
+    "facial_expression": {
+      "classes": {
+        "angry": {
+          "train": 52,
+          "val": 10,
+          "test": 8,
+          "total": 70
+        },
+        "confused": {
+          "train": 44,
+          "val": 10,
+          "test": 16,
+          "total": 70
+        },
+        "disgust": {
+          "train": 54,
+          "val": 12,
+          "test": 4,
+          "total": 70
+        },
+        "distress": {
+          "train": 54,
+          "val": 0,
+          "test": 16,
+          "total": 70
+        },
+        "fear": {
+          "train": 54,
+          "val": 4,
+          "test": 12,
+          "total": 70
+        },
+        "happy": {
+          "train": 58,
+          "val": 4,
+          "test": 8,
+          "total": 70
+        },
+        "neutral": {
+          "train": 42,
+          "val": 12,
+          "test": 16,
+          "total": 70
+        },
+        "sad": {
+          "train": 32,
+          "val": 30,
+          "test": 8,
+          "total": 70
+        },
+        "surprise": {
+          "train": 50,
+          "val": 8,
+          "test": 12,
+          "total": 70
+        },
+        "unknown": {
+          "train": 62,
+          "val": 0,
+          "test": 8,
+          "total": 70
+        }
+      },
+      "total": 700
+    },
+    "normal_actions": {
+      "classes": {
+        "drinking": {
+          "train": 50,
+          "val": 4,
+          "test": 16,
+          "total": 70
+        },
+        "eating": {
+          "train": 62,
+          "val": 0,
+          "test": 8,
+          "total": 70
+        },
+        "reading": {
+          "train": 66,
+          "val": 4,
+          "test": 0,
+          "total": 70
+        },
+        "sitting": {
+          "train": 58,
+          "val": 4,
+          "test": 8,
+          "total": 70
+        },
+        "sleeping": {
+          "train": 44,
+          "val": 14,
+          "test": 12,
+          "total": 70
+        },
+        "standing": {
+          "train": 44,
+          "val": 10,
+          "test": 16,
+          "total": 70
+        },
+        "talking": {
+          "train": 44,
+          "val": 8,
+          "test": 18,
+          "total": 70
+        },
+        "using_laptop": {
+          "train": 42,
+          "val": 16,
+          "test": 12,
+          "total": 70
+        },
+        "using_phone": {
+          "train": 48,
+          "val": 0,
+          "test": 22,
+          "total": 70
+        },
+        "walking": {
+          "train": 56,
+          "val": 2,
+          "test": 12,
+          "total": 70
+        }
+      },
+      "total": 700
+    },
+    "objects": {
+      "classes": {
+        "backpack": {
+          "train": 46,
+          "val": 16,
+          "test": 8,
+          "total": 70
+        },
+        "bag": {
+          "train": 62,
+          "val": 4,
+          "test": 4,
+          "total": 70
+        },
+        "book": {
+          "train": 50,
+          "val": 8,
+          "test": 12,
+          "total": 70
+        },
+        "bottle": {
+          "train": 40,
+          "val": 20,
+          "test": 10,
+          "total": 70
+        },
+        "chair": {
+          "train": 50,
+          "val": 8,
+          "test": 12,
+          "total": 70
+        },
+        "cup": {
+          "train": 46,
+          "val": 20,
+          "test": 4,
+          "total": 70
+        },
+        "laptop": {
+          "train": 46,
+          "val": 4,
+          "test": 20,
+          "total": 70
+        },
+        "phone": {
+          "train": 54,
+          "val": 12,
+          "test": 4,
+          "total": 70
+        },
+        "shoes": {
+          "train": 52,
+          "val": 8,
+          "test": 10,
+          "total": 70
+        },
+        "table": {
+          "train": 58,
+          "val": 8,
+          "test": 4,
+          "total": 70
+        }
+      },
+      "total": 700
+    }
+  },
+  "resolutions": {
+    "384x288": 3500,
+    "112x112": 700
+  },
+  "blur_metrics": {
+    "min": 1.0,
+    "max": 6719.72,
+    "mean": 1245.39
+  },
+  "split_counts": {
+    "train": 2908,
+    "val": 640,
+    "test": 652
+  }
+}

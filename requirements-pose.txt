@@ -1,0 +1,5 @@
+# Pose backends
+-r requirements-core.txt
+ultralytics>=8.3.0,<9
+# MediaPipe (optional alternative to YOLO-Pose)
+mediapipe>=0.10.0

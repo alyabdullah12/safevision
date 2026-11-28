@@ -1,0 +1,252 @@
+{
+  "timestamp": "2026-10-12T20:20:07.025773",
+  "project": "SafeVision AI Command Center",
+  "phase": "Phase 3 Real-World Reliability Audit",
+  "scenarios": [
+    {
+      "scenario_id": "SC-01",
+      "name": "Empty room with no person",
+      "mode": "Automated + Real Models",
+      "status": "PASS",
+      "evidence": "HTTP 200, total_persons=0, total_faces=0, face_status=NO_VISIBLE_FACE"
+    },
+    {
+      "scenario_id": "SC-02",
+      "name": "One person facing the camera",
+      "mode": "Automated + Real FER CNN",
+      "status": "PASS",
+      "evidence": "track_id=1, face_status=VALID, quality_status=UNCERTAIN, fer_emotion=UNCERTAIN (30.2%), visibility=FULL_BODY, posture=standing"
+    },
+    {
+      "scenario_id": "SC-03",
+      "name": "Person turning away or covering their face",
+      "mode": "Automated",
+      "status": "PASS",
+      "evidence": "track_id=1 preserved, face_status=NO_VISIBLE_FACE, expression=NO_VISIBLE_FACE, conf=0.0, history_len=0"
+    },
+    {
+      "scenario_id": "SC-04",
+      "name": "Person entering and leaving the camera view",
+      "mode": "Automated",
+      "status": "PASS",
+      "evidence": "active_during=1, removed_stale=[1], active_after_leave=0, expired_sid=1, new_entry_sid=2 (status=new)"
+    },
+    {
+      "scenario_id": "SC-05",
+      "name": "Multiple people visible simultaneously",
+      "mode": "Automated + Real Batched FER",
+      "status": "PASS",
+      "evidence": "simultaneous_persons=3, unique_track_ids=[1, 2, 3], batched_fer_results=['UNCERTAIN:UNCERTAIN', 'UNCERTAIN:UNCERTAIN', 'UNCERTAIN:UNCERTAIN']"
+    },
+    {
+      "scenario_id": "SC-06",
+      "name": "People crossing paths",
+      "mode": "Simulated Trajectory",
+      "status": "PASS",
+      "evidence": "PersonA IDs=[1, 1, 1] (tracked), PersonB IDs=[2, 2, 2] (tracked)"
+    },
+    {
+      "scenario_id": "SC-07",
+      "name": "Temporary person occlusion",
+      "mode": "Automated",
+      "status": "PASS",
+      "evidence": "sid_before=1, occluded=12 frames, sid_after_with_new_raw_id=1, match_status=reidentified, track_conf=1.00"
+    },
+    {
+      "scenario_id": "SC-08",
+      "name": "Partial body and out-of-frame pose keypoints",
+      "mode": "Automated",
+      "status": "PASS",
+      "evidence": "visibility_status=PARTIAL_UPPER, posture=partial_body (never claims FULL_BODY when lower-body joints are outside frame)"
+    },
+    {
+      "scenario_id": "SC-09",
+      "name": "Camera unavailable at startup",
+      "mode": "Automated",
+      "status": "PASS",
+      "evidence": "open()=False, is_opened=False, is_connected=False, read()=(False, None)"
+    },
+    {
+      "scenario_id": "SC-10",
+      "name": "Camera disconnected during operation",
+      "mode": "Simulated Fault Injection",
+      "status": "PASS",
+      "evidence": "initial_read=True, disconnect_detected_in=71.6ms, read_during_disconnect=(False, None), dropped_frames=10"
+    },
+    {
+      "scenario_id": "SC-11",
+      "name": "Camera reconnect after disconnection",
+      "mode": "Simulated Fault Injection",
+      "status": "PASS",
+      "evidence": "recovered_in=20.7ms, read_after_reconnect=True, reconnect_count=1"
+    },
+    {
+      "scenario_id": "SC-12",
+      "name": "Invalid image upload and malformed API request",
+      "mode": "Automated",
+      "status": "PASS",
+      "evidence": "empty_upload=400, corrupt_upload=400, bad_base64=400, bad_config_json=400, bad_events_limit=400, bad_heatmap_bins=400"
+    },
+    {
+      "scenario_id": "SC-13",
+      "name": "Resolution changes and ROI scaling",
+      "mode": "Automated",
+      "status": "PASS",
+      "evidence": "640x480=(100, 100, 600, 450), 1280x720=(200, 150, 1200, 675), 1920x1080=(300, 225, 1800, 1012)"
+    },
+    {
+      "scenario_id": "SC-14",
+      "name": "Repeated camera start/stop cycles",
+      "mode": "Automated",
+      "status": "PASS",
+      "evidence": "5 rapid open/start/read/stop cycles completed cleanly; post-stop is_opened=False, post-stop read=(False, None)"
+    },
+    {
+      "scenario_id": "SC-15",
+      "name": "Repeated harmful-object detections and alert cooldown",
+      "mode": "Automated",
+      "status": "PASS",
+      "evidence": "harmful_cooldown=6.0s (fired_at=[1000.0, 1006.1, 1012.5], suppressed=5 intermediate frames)"
+    }
+  ],
+  "tracking_and_evidence_checks": {
+    "track_stability_short_occlusion": {
+      "passed": true,
+      "detail": "ID 1 -> 1 across 10-frame occlusion (reidentified, conf=1.00)"
+    },
+    "tracking_conf_not_biometric_id": {
+      "passed": true,
+      "detail": "Serialized keys expose anonymous id=1, match_status=reidentified, reid_confidence=1.0, no biometric identity fields"
+    },
+    "lost_tracks_expire": {
+      "passed": true,
+      "detail": "Track #1 expired after TTL; reused raw_id=5 assigned fresh Track #2"
+    },
+    "missing_face_clears_stale_emotion": {
+      "passed": true,
+      "detail": "face_status=NO_VISIBLE_FACE, expression=NO_VISIBLE_FACE, conf=0.0, history_len=0"
+    },
+    "low_quality_excluded_from_history": {
+      "passed": true,
+      "detail": "blank_crop=LOW_QUALITY:UNCERTAIN, tiny_crop=FACE_TOO_SMALL:FACE_TOO_SMALL"
+    },
+    "emotion_not_treated_as_harmful_intent": {
+      "passed": true,
+      "detail": "FEAR suspicion_score=0.0 (components={}), ANGRY suspicion_score=0.0 (components={})"
+    },
+    "missing_models_honest": {
+      "passed": true,
+      "detail": "weapon_detector loaded=False, status=Not Loaded, firearms_supported=False"
+    },
+    "no_fabricated_face_boxes": {
+      "passed": true,
+      "detail": "extract_full_face_with_status on landscape -> crop=None, box=None, status=NO_VISIBLE_FACE"
+    },
+    "evidence_timestamp_and_alert_deduplication": {
+      "passed": true,
+      "detail": "First alert saved=alert_2026-10-12_20-19-46_ID-42.jpg, immediate duplicate call returned=None"
+    }
+  },
+  "performance_benchmark": {
+    "hardware": {
+      "cpu": "Intel64 Family 6 Model 142 Stepping 9, GenuineIntel",
+      "physical_cores": 2,
+      "logical_cores": 4,
+      "total_ram_gb": 7.86,
+      "os": "Windows 10 (10.0.19045)",
+      "python_version": "3.14.2",
+      "torch_version": "2.14.0+cpu",
+      "opencv_version": "5.0.0",
+      "device": "cpu",
+      "yolo_imgsz": 320
+    },
+    "workloads": {
+      "0_person_empty_room": {
+        "workload": "0-Person Empty Room (640x480)",
+        "resolution": "640x480",
+        "warmup_frames": 5,
+        "measured_frames": 30,
+        "duration_sec": 4.13,
+        "avg_fps": 7.26,
+        "mean_latency_ms": 137.66,
+        "median_latency_ms": 128.95,
+        "p95_latency_ms": 156.19,
+        "min_latency_ms": 121.33,
+        "max_latency_ms": 334.52,
+        "stage_breakdown_mean_ms": {
+          "yolo_object_detection_ms": 63.01,
+          "yolo_pose_estimation_ms": 72.37,
+          "tracking_and_fer_cnn_ms": 0.01,
+          "behavior_and_hud_render_ms": 2.07
+        },
+        "cpu_percent_mean": 238.6,
+        "ram_rss_mb_mean": 496.2
+      },
+      "1_person_facing_camera": {
+        "workload": "1-Person Facing Camera (640x480)",
+        "resolution": "640x480",
+        "warmup_frames": 5,
+        "measured_frames": 30,
+        "duration_sec": 4.389,
+        "avg_fps": 6.83,
+        "mean_latency_ms": 146.29,
+        "median_latency_ms": 124.03,
+        "p95_latency_ms": 317.16,
+        "min_latency_ms": 113.2,
+        "max_latency_ms": 341.14,
+        "stage_breakdown_mean_ms": {
+          "yolo_object_detection_ms": 59.1,
+          "yolo_pose_estimation_ms": 77.11,
+          "tracking_and_fer_cnn_ms": 7.05,
+          "behavior_and_hud_render_ms": 2.85
+        },
+        "cpu_percent_mean": 246.4,
+        "ram_rss_mb_mean": 496.3
+      },
+      "3_persons_simultaneous": {
+        "workload": "3-Persons Simultaneous (640x480)",
+        "resolution": "640x480",
+        "warmup_frames": 5,
+        "measured_frames": 30,
+        "duration_sec": 4.237,
+        "avg_fps": 7.08,
+        "mean_latency_ms": 141.2,
+        "median_latency_ms": 137.09,
+        "p95_latency_ms": 183.16,
+        "min_latency_ms": 122.35,
+        "max_latency_ms": 196.54,
+        "stage_breakdown_mean_ms": {
+          "yolo_object_detection_ms": 58.19,
+          "yolo_pose_estimation_ms": 63.6,
+          "tracking_and_fer_cnn_ms": 15.05,
+          "behavior_and_hud_render_ms": 4.18
+        },
+        "cpu_percent_mean": 269.1,
+        "ram_rss_mb_mean": 496.8
+      },
+      "live_webcam_640x480": {
+        "workload": "Live Physical Webcam (Camera 0 @ 640x480)",
+        "resolution": "640x480",
+        "warmup_frames": 3,
+        "measured_frames": 20,
+        "duration_sec": 2.572,
+        "avg_fps": 7.78,
+        "mean_latency_ms": 128.58,
+        "median_latency_ms": 123.74,
+        "p95_latency_ms": 165.58,
+        "min_latency_ms": 108.44,
+        "max_latency_ms": 216.77,
+        "stage_breakdown_mean_ms": {
+          "yolo_object_detection_ms": 62.2,
+          "yolo_pose_estimation_ms": 61.51,
+          "tracking_and_fer_cnn_ms": 0.08,
+          "behavior_and_hud_render_ms": 3.75
+        },
+        "cpu_percent_mean": 288.7,
+        "ram_rss_mb_mean": 509.0,
+        "dropped_frames_during_capture": 74,
+        "reconnect_count": 0
+      }
+    }
+  }
+}

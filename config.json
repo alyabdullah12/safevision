@@ -1,0 +1,84 @@
+{
+  "CAMERA_ID": 0,
+  "FRAME_WIDTH": 640,
+  "FRAME_HEIGHT": 480,
+  "CONFIDENCE_THRESHOLD": 0.25,
+  "IOU_THRESHOLD": 0.45,
+  "SHELF_X1": 100,
+  "SHELF_Y1": 100,
+  "SHELF_X2": 600,
+  "SHELF_Y2": 450,
+  "SHELF_ROI_NORM": [
+    0.15625,
+    0.208333,
+    0.9375,
+    0.9375
+  ],
+  "HAND_SHELF_PROXIMITY_PX": 80,
+  "HAND_OBJECT_PROXIMITY_PX": 70,
+  "TRACKING_STALENESS_SECONDS": 5.0,
+  "TRACKER_CONFIG": "bytetrack.yaml",
+  "TRACK_ID_TTL_FRAMES": 20,
+  "HISTORY_LENGTH": 30,
+  "INTERACTION_MIN_FRAMES": 5,
+  "SUSPICIOUS_MIN_FRAMES": 10,
+  "INTERACTION_RESET_FRAMES": 8,
+  "DISENGAGE_RESET_FRAMES": 15,
+  "SUSPICION_THRESHOLD": 0.70,
+  "SCORE_CONFIRMED_REMOVAL": 0.55,
+  "SCORE_DECAY_PER_FRAME": 0.015,
+  "PUTBACK_SCORE_MULTIPLIER": 0.35,
+  "ALERT_COOLDOWN": 10.0,
+  "PROCESS_EVERY_N_FRAMES": 1,
+  "DETECTION_EVERY_N_FRAMES": 2,
+  "EMOTION_EVERY_N_FRAMES": 3,
+  "MAX_FACES_PER_FRAME": 6,
+  "MIN_FACE_SIZE_PX": 28,
+  "ENABLE_OBJECT_DETECTION": true,
+  "SECURITY_MODE": true,
+  "HARMFUL_CONFIDENCE": 0.50,
+  "SECURITY_SCAN_EVERY": 1,
+  "SECURITY_MULTI_SCALE": false,
+  "HARMFUL_ALERT_COOLDOWN": 6.0,
+  "IMGSZ": 320,
+  "MAX_DET": 20,
+  "PERFORMANCE_PRESET": "fast",
+  "NIGHT_MODE": false,
+  "NIGHT_MODE_ENHANCE": true,
+  "MULTI_ZONE_ENABLED": false,
+  "FACE_ATTRIBUTES": false,
+  "FACE_GENDER": false,
+  "DEBUG": true,
+  "CLEAN_CAMERA_FEED": false,
+  "RECORD_ALERT_CLIPS": true,
+  "ALERT_CLIP_SECONDS": 5.0,
+  "FRAME_SPEED_MODE": "realtime",
+  "FRAME_DELAY_SEC": 0.0,
+  "FRAME_FIT_MODE": "contain",
+  "CAMERA_ROIS": {
+    "0": [
+      100,
+      100,
+      600,
+      450
+    ]
+  },
+  "ZONES": [
+    {
+      "id": 1,
+      "name": "Shelf 1",
+      "roi": [
+        100,
+        100,
+        600,
+        450
+      ],
+      "type": "shelf",
+      "color": [
+        0,
+        215,
+        255
+      ]
+    }
+  ]
+}
